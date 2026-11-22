@@ -24,6 +24,26 @@ ROBOTS_MAX_BYTES = 500 * 1024
 CATEGORY = "pdc"
 DEFAULT_BLACKLIST = Path(__file__).resolve().parent / "blacklist.txt"
 FIXTURES_API_URL = "https://api.dartsapi.com/v1/fixtures"
+ROUND_LABELS = {
+    "last_128": "Letzte 128",
+    "last_64": "Letzte 64",
+    "last_32": "Letzte 32",
+    "last_32_group": "Gruppenphase",
+    "last_16": "Achtelfinale",
+    "quarter_final": "Viertelfinale",
+    "semi_final": "Halbfinale",
+    "final": "Finale",
+}
+ROUND_RANK = {
+    "last_128": 1,
+    "last_64": 2,
+    "last_32": 3,
+    "last_32_group": 0,
+    "last_16": 4,
+    "quarter_final": 5,
+    "semi_final": 6,
+    "final": 7,
+}
 
 DATE_RE = re.compile(r"^(\d{2})\.(\d{2})\.(\d{4})\s*(.*)$", re.DOTALL)
 ET_ROW_RE = re.compile(r"<tr>(.*?)</tr>", re.DOTALL)
@@ -621,14 +641,58 @@ def normalize_fixtures(raw, today):
             continue
         if local.date() != today:
             continue
+        round_code = item.get("round") or ""
         fixtures.append(
             {
                 "competition": item.get("competition") or "",
+                "competition_id": item.get("competition_id") or "",
+                "round": round_code,
+                "round_label": ROUND_LABELS.get(round_code, round_code),
                 "start": local.strftime("%H:%M"),
                 "players": players,
             }
         )
     fixtures.sort(key=lambda f: (f["start"], f["competition"], f["players"][0]))
+    return fixtures
+
+
+def fix_final_slot(fixtures):
+    """Ersetzt falsche API-Namen im Finalslot durch Sieger-Platzhalter.
+
+    dartsapi liefert an Finaltagen gelegentlich ein veraltetes Fixture aus einer
+    frueheren Runde, das den Finalslot belegt. Wenn im selben Wettbewerb zwei
+    Fixtures der hoechsten Runde davor liegen, sind das die Halbfinals; der
+    spaetere Eintrag ist das Finale und wird mit Platzhaltern der Sieger gefuellt.
+    """
+    groups = {}
+    for fixture in fixtures:
+        key = fixture.get("competition_id") or fixture["competition"]
+        groups.setdefault(key, []).append(fixture)
+
+    for group in groups.values():
+        if len(group) < 3:
+            continue
+        ordered = sorted(group, key=lambda f: f["start"])
+        final = ordered[-1]
+        others = ordered[:-1]
+        final_rank = ROUND_RANK.get(final["round"], 0)
+        max_rank = max((ROUND_RANK.get(f["round"], 0) for f in others), default=0)
+        if max_rank <= 0 or final_rank >= max_rank:
+            continue
+        semis = [f for f in others if ROUND_RANK.get(f["round"], 0) == max_rank]
+        if len(semis) != 2:
+            continue
+        semis.sort(key=lambda f: f["start"])
+        for semi in semis:
+            semi["round"] = "semi_final"
+            semi["round_label"] = ROUND_LABELS["semi_final"]
+        final["round"] = "final"
+        final["round_label"] = ROUND_LABELS["final"]
+        final["competition"] = semis[0]["competition"]
+        final["players"] = [
+            f"Sieger {semis[0]['players'][0]}/{semis[0]['players'][1]}",
+            f"Sieger {semis[1]['players'][0]}/{semis[1]['players'][1]}",
+        ]
     return fixtures
 
 
@@ -812,6 +876,7 @@ def main():
                 print(f"Warnung: Matchday-Spiele aus Datei nicht lesbar: {error}")
         else:
             fixtures = fetch_fixtures(today)
+        fixtures = fix_final_slot(fixtures)
         fixtures = enrich_fixtures(fixtures, ranges)
 
     out_dir = args.out_dir
@@ -849,7 +914,7 @@ def main():
     print(f"Matchday-Spiele: {len(fixtures)}")
     for fixture in fixtures:
         print(
-            f"  {fixture['start']}  "
+            f"  {fixture['start']}  {fixture['round_label']}  "
             f"{fixture['players'][0]} vs. {fixture['players'][1]}"
         )
     if removed:

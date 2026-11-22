@@ -74,7 +74,10 @@ An Spieltagen werden zusätzlich die konkreten Paarungen des Tages aus
 [api.dartsapi.com](https://dartsapi.com/documentation) geladen und unter dem
 Hero angezeigt. Gezeigt werden nur Spiele mit bekannter Anstosszeit für den
 heutigen Tag (Europe/Berlin); jede Zeile verlinkt die passende Turnierseite bei
-darts1.de inklusive Ergebnisse. Dafür wird der API-Key in der
+darts1.de inklusive Ergebnisse. Die Karten nennen die Runde (z. B. Halbfinale,
+Finale). Ist der Finalslot bei dartsapi mit einer veralteten Paarung belegt,
+zeigt die Seite stattdessen die Sieger der beiden Halbfinals als Platzhalter.
+Dafür wird der API-Key in der
 Umgebungsvariable `DARTS_API_KEY` erwartet:
 
 ```bash
