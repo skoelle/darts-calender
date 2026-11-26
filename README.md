@@ -79,7 +79,8 @@ bekannter Anstosszeit (Europe/Berlin); jede Zeile verlinkt die passende
 Turnierseite bei darts1.de inklusive Ergebnisse. Die Karten nennen die Runde
 (z. B. Halbfinale, Finale). Liefert dartsapi für den Folgetag nur die
 generische Gruppe „Tomorrow's matches“, werden die Paarungen über die
-Spielernamen dem echten Wettbewerb und Datum zugeordnet. Ist der Finalslot bei
+Spielernamen dem echten Wettbewerb und Datum zugeordnet. Wettbewerbe mit
+„Women“ im Namen werden im Matchday-Panel nicht angezeigt. Ist der Finalslot bei
 dartsapi mit einer veralteten Paarung belegt, zeigt die Seite stattdessen die
 Sieger der beiden Halbfinals als Platzhalter.
 Dafür wird der API-Key in der

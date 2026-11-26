@@ -58,6 +58,7 @@ ET_LINK_RE = re.compile(
 ET_GENERIC_URL_RE = re.compile(r"/european-tour(?:-\d{4})?\.php$")
 WS_URL_RE = re.compile(r"/world-series/")
 TOMORROW_COMPETITION_RE = re.compile(r"^tomorrow'?s matches$", re.IGNORECASE)
+FIXTURE_EXCLUDE_PATTERNS = ("women",)
 
 
 def is_world_series(item):
@@ -719,6 +720,11 @@ def _resolve_provisional_fixtures(records, today):
         record["date"] = best["date"] or tomorrow
 
 
+def _is_excluded_fixture(record):
+    competition = record["competition"].casefold()
+    return any(pattern in competition for pattern in FIXTURE_EXCLUDE_PATTERNS)
+
+
 def _dedupe_fixtures(records):
     selected = {}
     for record in records:
@@ -738,7 +744,9 @@ def normalize_fixtures(raw, today):
     available = [
         record
         for record in records
-        if record["local_start"] is not None and record["date"] is not None
+        if not _is_excluded_fixture(record)
+        and record["local_start"] is not None
+        and record["date"] is not None
     ]
     selected = [record for record in available if record["date"] == today]
     if not selected:
