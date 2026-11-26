@@ -57,6 +57,7 @@ ET_LINK_RE = re.compile(
 )
 ET_GENERIC_URL_RE = re.compile(r"/european-tour(?:-\d{4})?\.php$")
 WS_URL_RE = re.compile(r"/world-series/")
+TOMORROW_COMPETITION_RE = re.compile(r"^tomorrow'?s matches$", re.IGNORECASE)
 
 
 def is_world_series(item):
@@ -622,37 +623,147 @@ def fetch_fixtures(today):
     return normalize_fixtures(payload.get("data") or [], today)
 
 
-def normalize_fixtures(raw, today):
-    fixtures = []
-    for item in raw:
-        players = [
-            (player.get("name") or "").strip() for player in (item.get("players") or [])
-        ]
-        if len(players) != 2 or not all(players):
+def _fixture_players(item):
+    players = [
+        (player.get("name") or "").strip() for player in (item.get("players") or [])
+    ]
+    if len(players) != 2 or not all(players):
+        return None
+    return players
+
+
+def _parse_fixture_start(item):
+    start = item.get("starts_at")
+    if not start:
+        return None
+    try:
+        return datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(
+            ZoneInfo("Europe/Berlin")
+        )
+    except ValueError:
+        return None
+
+
+def _fixture_date(item, local_start):
+    if local_start is not None:
+        return local_start.date()
+    raw_date = item.get("date")
+    if not raw_date:
+        return None
+    try:
+        return date.fromisoformat(raw_date)
+    except ValueError:
+        return None
+
+
+def _fixture_record(item):
+    players = _fixture_players(item)
+    if players is None:
+        return None
+    local_start = _parse_fixture_start(item)
+    competition = (item.get("competition") or "").strip()
+    return {
+        "players": players,
+        "key": frozenset(players),
+        "competition": competition,
+        "competition_id": item.get("competition_id") or "",
+        "round": item.get("round") or "",
+        "local_start": local_start,
+        "date": _fixture_date(item, local_start),
+        "date_confirmed": item.get("date_confirmed"),
+        "provisional": bool(TOMORROW_COMPETITION_RE.match(competition)),
+    }
+
+
+def _resolve_provisional_fixtures(records, today):
+    """Ordnet provisorische "Tomorrow's matches" dem echten Fixture zu.
+
+    dartsapi liefert fuer den naechsten Spieltag teils eine generische Gruppe
+    ohne Wettbewerb und mit dem Datum des aktuellen Tages. Die Paarungen sind
+    aber identisch mit den echten Fixtures des Folgetags, aus denen sich
+    Wettbewerb, Runde und Datum uebernehmen lassen.
+    """
+    tomorrow = today + timedelta(days=1)
+    real_by_players = {}
+    for record in records:
+        if record["provisional"]:
             continue
-        start = item.get("starts_at")
-        if not start:
+        real_by_players.setdefault(record["key"], []).append(record)
+
+    for record in records:
+        if not record["provisional"]:
             continue
-        try:
-            local = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(
-                ZoneInfo("Europe/Berlin")
+
+        matches = real_by_players.get(record["key"]) or []
+        if not matches:
+            record["competition"] = "Morgige Spiele"
+            record["date"] = tomorrow
+            continue
+
+        if record["date"] is not None:
+            best = min(
+                matches,
+                key=lambda match: (
+                    abs((match["date"] - record["date"]).days)
+                    if match["date"] is not None
+                    else 999,
+                    match["date"] or date.max,
+                ),
             )
-        except ValueError:
-            continue
-        if local.date() != today:
-            continue
-        round_code = item.get("round") or ""
+        else:
+            best = matches[0]
+
+        record["competition"] = best["competition"]
+        record["competition_id"] = best["competition_id"]
+        record["round"] = best["round"]
+        record["date"] = best["date"] or tomorrow
+
+
+def _dedupe_fixtures(records):
+    selected = {}
+    for record in records:
+        key = (record["date"], record["key"])
+        current = selected.get(key)
+        if current is None or (current["provisional"] and not record["provisional"]):
+            selected[key] = record
+    return list(selected.values())
+
+
+def normalize_fixtures(raw, today):
+    records = [
+        record for record in (_fixture_record(item) for item in raw) if record
+    ]
+    _resolve_provisional_fixtures(records, today)
+
+    available = [
+        record
+        for record in records
+        if record["local_start"] is not None and record["date"] is not None
+    ]
+    selected = [record for record in available if record["date"] == today]
+    if not selected:
+        tomorrow = today + timedelta(days=1)
+        selected = [record for record in available if record["date"] == tomorrow]
+    selected = _dedupe_fixtures(selected)
+
+    fixtures = []
+    for record in selected:
+        round_code = record["round"]
         fixtures.append(
             {
-                "competition": item.get("competition") or "",
-                "competition_id": item.get("competition_id") or "",
+                "competition": record["competition"],
+                "competition_id": record["competition_id"],
                 "round": round_code,
                 "round_label": ROUND_LABELS.get(round_code, round_code),
-                "start": local.strftime("%H:%M"),
-                "players": players,
+                "start": record["local_start"].strftime("%H:%M"),
+                "date": record["date"].isoformat(),
+                "date_confirmed": record["date_confirmed"],
+                "players": record["players"],
             }
         )
-    fixtures.sort(key=lambda f: (f["start"], f["competition"], f["players"][0]))
+    fixtures.sort(
+        key=lambda f: (f["date"], f["start"], f["competition"], f["players"][0])
+    )
     return fixtures
 
 
@@ -704,12 +815,17 @@ def normalize_title(title):
 
 def enrich_fixtures(fixtures, ranges):
     urls = {}
+    finals_urls = {}
     for item in ranges:
         key = normalize_title(item["titel"])
-        if key and item.get("url"):
-            urls.setdefault(key, item["url"])
+        if not key or not item.get("url"):
+            continue
+        urls.setdefault(key, item["url"])
+        if "finals" in (item.get("details") or "").casefold():
+            finals_urls.setdefault(f"{key} finals", item["url"])
     for fixture in fixtures:
-        fixture["url"] = urls.get(normalize_title(fixture["competition"]), URL)
+        key = normalize_title(fixture["competition"])
+        fixture["url"] = urls.get(key) or finals_urls.get(key) or URL
     return fixtures
 
 

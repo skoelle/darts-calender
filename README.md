@@ -72,11 +72,16 @@ lokalen Kopien; ein Blick in `--help` lohnt sich.
 
 An Spieltagen werden zusätzlich die konkreten Paarungen des Tages aus
 [api.dartsapi.com](https://dartsapi.com/documentation) geladen und unter dem
-Hero angezeigt. Gezeigt werden nur Spiele mit bekannter Anstosszeit für den
-heutigen Tag (Europe/Berlin); jede Zeile verlinkt die passende Turnierseite bei
-darts1.de inklusive Ergebnisse. Die Karten nennen die Runde (z. B. Halbfinale,
-Finale). Ist der Finalslot bei dartsapi mit einer veralteten Paarung belegt,
-zeigt die Seite stattdessen die Sieger der beiden Halbfinals als Platzhalter.
+Hero angezeigt. Gibt es für heute keine Spiele mit Anstosszeit, zeigt die Seite
+stattdessen die bereits bekannten Partien von morgen (Überschrift „Morgen“,
+Anstosszeiten ggf. als vorläufig markiert). Gezeigt werden nur Spiele mit
+bekannter Anstosszeit (Europe/Berlin); jede Zeile verlinkt die passende
+Turnierseite bei darts1.de inklusive Ergebnisse. Die Karten nennen die Runde
+(z. B. Halbfinale, Finale). Liefert dartsapi für den Folgetag nur die
+generische Gruppe „Tomorrow's matches“, werden die Paarungen über die
+Spielernamen dem echten Wettbewerb und Datum zugeordnet. Ist der Finalslot bei
+dartsapi mit einer veralteten Paarung belegt, zeigt die Seite stattdessen die
+Sieger der beiden Halbfinals als Platzhalter.
 Dafür wird der API-Key in der
 Umgebungsvariable `DARTS_API_KEY` erwartet:
 
