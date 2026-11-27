@@ -83,7 +83,10 @@ def _wm_2026(item):
 
 
 def _wm_ab_2027(item):
-    return "Darts-WM" in item["titel"] and item["start"] >= "2027-12-01"
+    return (
+        "Darts-WM" in item["titel"]
+        and "2027-12-01" <= item["start"] <= "2032-12-31"
+    )
 
 
 def _players_finals(item):
@@ -99,7 +102,7 @@ def _players_finals_ab_2027(item):
 
 
 def _prosieben_ab_2027(item):
-    if not _ab_2027(item):
+    if not _ab_2027(item) or item["start"] > "2032-12-31":
         return False
     text = f"{item['titel']} {item.get('event', '')}"
     return any(
@@ -125,14 +128,14 @@ def _sport1_titel(item):
             "The Masters",
             "World Masters",
             "German Open",
-            "German Darts Open",
             "Super League",
         )
     )
 
 
 def _sport1_oder_pluto(item):
-    return "European Tour" in item["titel"]
+    text = f"{item['titel']} {item.get('event', '')}"
+    return "European Tour" in text or "German Darts Open" in text
 
 
 SENDER_RULES = [
@@ -143,7 +146,7 @@ SENDER_RULES = [
     ("players_finals", _players_finals, PLUTO),
     ("prosieben_ab_2027", _prosieben_ab_2027, PROSIEBEN),
     ("sport1_titel", _sport1_titel, SPORT1),
-    ("world_series", lambda i: i.get("serie") == "world_series", PLUTO),
+    ("world_series", lambda i: i.get("serie") == "world_series", SPORT1_ODER_PLUTO),
     ("sport1_oder_pluto", _sport1_oder_pluto, SPORT1_ODER_PLUTO),
     ("fallback", lambda i: True, PLUTO),
 ]
