@@ -728,7 +728,7 @@ def _is_excluded_fixture(record):
 def _dedupe_fixtures(records):
     selected = {}
     for record in records:
-        key = (record["date"], record["key"])
+        key = (record["date"], record["key"], record["competition"])
         current = selected.get(key)
         if current is None or (current["provisional"] and not record["provisional"]):
             selected[key] = record
@@ -748,14 +748,10 @@ def normalize_fixtures(raw, today):
         and record["local_start"] is not None
         and record["date"] is not None
     ]
-    selected = [record for record in available if record["date"] == today]
-    if not selected:
-        tomorrow = today + timedelta(days=1)
-        selected = [record for record in available if record["date"] == tomorrow]
-    selected = _dedupe_fixtures(selected)
+    available = _dedupe_fixtures(available)
 
     fixtures = []
-    for record in selected:
+    for record in available:
         round_code = record["round"]
         fixtures.append(
             {
@@ -818,22 +814,75 @@ def fix_final_slot(fixtures):
 def normalize_title(title):
     text = re.sub(r"\s+", " ", title or "").strip().casefold()
     text = re.sub(r"^pdc\s+", "", text)
+    text = text.replace("darts-wm", "world championship")
     return re.sub(r"\s+\d{4}$", "", text)
+
+
+def _range_candidates(item):
+    title = normalize_title(item["titel"])
+    names = {title} if title else set()
+    if "finals" in (item.get("details") or "").casefold() and not title.endswith(
+        " finals"
+    ):
+        names.add(f"{title} finals")
+    event = normalize_title(item.get("event") or "")
+    if event:
+        names.add(event)
+    return names
+
+
+def _select_target_ranges(ranges, today):
+    today_iso = today.isoformat()
+    active = [
+        item for item in ranges if item["start"] <= today_iso <= item["end"]
+    ]
+    if active:
+        return active
+    upcoming = [item for item in ranges if item["start"] >= today_iso]
+    if not upcoming:
+        return []
+    next_start = min(item["start"] for item in upcoming)
+    return [item for item in upcoming if item["start"] == next_start]
+
+
+def select_fixtures(fixtures, ranges, today):
+    targets = _select_target_ranges(ranges, today)
+    if not targets:
+        print("Warnung: Kein aktives oder anstehendes Kalender-Turnier gefunden")
+        return []
+
+    candidates = set()
+    for item in targets:
+        candidates.update(_range_candidates(item))
+
+    matching = [
+        fixture
+        for fixture in fixtures
+        if normalize_title(fixture["competition"]) in candidates
+    ]
+    today_iso = today.isoformat()
+    selected = [fixture for fixture in matching if fixture["date"] == today_iso]
+    if not selected:
+        tomorrow_iso = (today + timedelta(days=1)).isoformat()
+        selected = [
+            fixture for fixture in matching if fixture["date"] == tomorrow_iso
+        ]
+    if not selected:
+        titles = ", ".join(item["titel"] for item in targets)
+        print(f"Warnung: Keine Matchday-Spiele zum Kalender-Turnier: {titles}")
+    return selected
 
 
 def enrich_fixtures(fixtures, ranges):
     urls = {}
-    finals_urls = {}
     for item in ranges:
-        key = normalize_title(item["titel"])
-        if not key or not item.get("url"):
+        if not item.get("url"):
             continue
-        urls.setdefault(key, item["url"])
-        if "finals" in (item.get("details") or "").casefold():
-            finals_urls.setdefault(f"{key} finals", item["url"])
+        for name in _range_candidates(item):
+            urls.setdefault(name, item["url"])
     for fixture in fixtures:
         key = normalize_title(fixture["competition"])
-        fixture["url"] = urls.get(key) or finals_urls.get(key) or URL
+        fixture["url"] = urls.get(key) or URL
     return fixtures
 
 
@@ -1000,6 +1049,7 @@ def main():
                 print(f"Warnung: Matchday-Spiele aus Datei nicht lesbar: {error}")
         else:
             fixtures = fetch_fixtures(today)
+        fixtures = select_fixtures(fixtures, ranges, today)
         fixtures = fix_final_slot(fixtures)
         fixtures = enrich_fixtures(fixtures, ranges)
 
