@@ -32,6 +32,8 @@ h1,h2,h3,.cond{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:u
 .hero h2{font-size:clamp(34px,6vw,58px);line-height:1}.hero .when{font:700 22px 'Barlow Condensed';color:var(--gold);margin:8px 0}
 .btn{display:inline-block;margin-top:12px;background:var(--red);padding:8px 18px;border-radius:8px;font-weight:600}
 .btn.alt{background:transparent;border:1px solid var(--gold);color:var(--gold);margin-left:8px}
+.btn.stream{background:var(--green);color:#fff;margin-left:8px}
+#tour{scroll-margin-top:calc(var(--top,96px) + 10px)}
 .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sw button{background:#20252c;border:0;color:var(--cream);padding:7px 14px;font:700 14px 'Barlow Condensed';letter-spacing:.08em;cursor:pointer;text-transform:uppercase}.sw .on{background:var(--green)}
 .sw button:first-child{border-radius:6px 0 0 6px}.sw button:last-child{border-radius:0 6px 6px 0}
@@ -71,7 +73,7 @@ td.d{font:700 18px 'Barlow Condensed';white-space:nowrap}td.t{font-weight:600}
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="grid"><aside class="side"><div><h3>Sender</h3><span id="fs"></span></div><div><h3>Serie</h3><span id="fk"></span></div></aside>
-<main><a class="hero" id="h"></a><div id="fx"></div><div class="bar"><h3 id="cnt" class="cond" style="color:var(--mut)"></h3><div class="sw"><button data-v="k">Karten</button><button data-v="t">Tabelle</button></div></div><div id="v"></div></main>
+<main><a class="hero" id="h"></a><div id="fx"></div><div class="bar" id="tour"><h3 id="cnt" class="cond" style="color:var(--mut)"></h3><div class="sw"><button data-v="k">Karten</button><button data-v="t">Tabelle</button></div></div><div id="v"></div></main>
 <aside class="rt"><div><h3>Saison</h3><div class="srow"><div><div class="big" id="n1"></div><div style="color:var(--mut)">Turniere</div></div><div><div class="big" id="n2"></div><div style="color:var(--mut)">Turniertage</div></div><a class="oom" href="https://www.dartsrankings.com/" target="_blank" rel="noopener" aria-label="PDC Order of Merit"><i>🏆</i><span>Order of Merit</span></a></div></div><div><h3>Kalender</h3><div class="ics"><a href="webcal://www.moonweb.org/darts/darts.ics"><i>📅</i>Abonnieren (webcal)</a><button type="button" id="icscopy"><i>📋</i><span>URL kopieren</span></button><a href="https://www.moonweb.org/darts/darts.ics" download><i>⬇</i>ICS herunterladen</a><div class="h">URL in der Kalender-App als Abo eintragen oder Datei einmalig importieren.<br>Stand: __BUILD__</div></div></div><div><h3>Als nächstes</h3><div id="nx"></div></div></aside></div>
 <div class="foot">Termine werden regelmässig übernommen von <a href="https://www.darts1.de/termine/termine.php" target="_blank" rel="noopener">darts1.de/termine</a> · ohne Gewähr · <span style="opacity:.7">Stand: __BUILD__</span></div>
 <div class="foot">Die angezeigten Matchday-Partien stammen von <a href="https://dartsapi.com" target="_blank" rel="noopener">dartsapi.com</a> · ohne Gewähr</div>
@@ -98,7 +100,7 @@ const chip=t=>isMaj(t)?'<span class="chip maj">MAJOR</span>':isWS(t)?'<span clas
 const tv=t=>t.sender?'<span class="chip tv">'+t.sender+'</span>':'';
 const OOM='https://www.dartsrankings.com/';
 const oomBtn=t=>(isMaj(t)||isTour(t))?'<span class="btn alt" role="link" data-oom="'+OOM+'">Order of Merit ↗</span>':'';
-const streamBtn=t=>status(t)==='live'&&t.stream?'<span class="btn alt" role="link" tabindex="0" data-stream="'+t.stream+'" title="Live-Stream öffnen">Stream ↗</span>':'';
+const streamBtn=t=>status(t)==='live'&&t.stream?'<span class="btn stream" role="link" tabindex="0" data-stream="'+t.stream+'" title="Live-Stream öffnen">Stream ↗</span>':'';
 const hs=t=>status(t)==='live'?'HEUTE TURNIERTAG':'in '+until(t)+' Tagen';
 const $=id=>document.getElementById(id);
 $('tk').innerHTML=up.slice(0,6).map((t,i)=>(i?'<span style="margin:0 24px;color:var(--red)">●</span>':'<span class="chip'+(status(t)==='live'?' live':'')+'">'+(status(t)==='live'?'MATCHDAY':'NEXT')+'</span> ')+'<b style="color:var(--gold)">'+rng(t)+'</b> '+nm(t)+' · '+t.details).join('');
@@ -111,6 +113,7 @@ const sv=['Alle',...raw.filter(g=>g!=='Unklar'),...(raw.includes('Unklar')?['Unk
 let fs='Alle',fk='Alle',view='k',sc='start',asc=true;
 const btns=(a,k,cur)=>a.map(x=>'<button class="f '+(x===cur?'on':'')+'" data-'+k+'="'+x+'">'+x+'</button>').join('');
 function list(){return T.filter(t=>status(t)!=='past'&&(fs==='Alle'||sgroup(t)===fs)&&(fk==='Alle'||cat(t)===fk))}
+const scrollToTournaments=()=>{const el=$('tour');if(el.getBoundingClientRect().top<innerHeight*.55)return;el.scrollIntoView({behavior:'smooth',block:'start'})};
 function draw(){
  const L=list();$('cnt').textContent=L.length+' Turniere';
  $('fs').innerHTML=btns(sv,'s',fs);$('fk').innerHTML=btns(kv,'k',fk);
@@ -123,8 +126,8 @@ const side=document.querySelector('.side'),burger=$('burger'),scrim=$('scrim');
 const setMenu=o=>{side.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);scrim.classList.toggle('on',o)};
 burger.onclick=()=>setMenu(!side.classList.contains('open'));
 scrim.onclick=()=>setMenu(false);
- document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{fs=b.dataset.s;draw();if(innerWidth<=980)setMenu(false)});
- document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{fk=b.dataset.k;draw();if(innerWidth<=980)setMenu(false)});
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{fs=b.dataset.s;draw();if(innerWidth<=980)setMenu(false);scrollToTournaments()});
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{fk=b.dataset.k;draw();if(innerWidth<=980)setMenu(false);scrollToTournaments()});
  document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
  document.querySelectorAll('th[data-c]').forEach(h=>h.onclick=()=>{asc=sc===h.dataset.c?!asc:true;sc=h.dataset.c;draw()});
 }
