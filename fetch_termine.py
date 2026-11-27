@@ -110,7 +110,7 @@ SENDER_RULES = [
     ("wm_2026", _wm_2026, SPORT1),
     ("wm_ab_2027", _wm_ab_2027, PROSIEBEN),
     ("world_series_finals", lambda i: "World Series of Darts Finals" in i["titel"], SPORT1),
-    ("players_finals", _players_finals, SPORT1),
+    ("players_finals", _players_finals, PLUTO),
     ("sport1_titel", _sport1_titel, SPORT1),
     ("world_series", lambda i: i.get("serie") == "world_series", PLUTO),
     ("sport1_oder_pluto", _sport1_oder_pluto, SPORT1_ODER_PLUTO),
