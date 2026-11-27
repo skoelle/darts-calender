@@ -72,6 +72,11 @@ PROSIEBEN = "ProSiebenSat.1"
 PLUTO = "Pluto.TV"
 SPORT1_ODER_PLUTO = "SPORT1 oder Pluto.TV"
 
+STREAM_URLS = {
+    SPORT1: "https://www.sport1.de/tv-video/tv",
+    PLUTO: "https://pluto.tv/gsa/watch/live-tv/28930/",
+}
+
 
 def _wm_2026(item):
     return "Darts-WM" in item["titel"] and item["end"] <= "2027-01-03"
@@ -461,6 +466,9 @@ def build_ics(ranges, calendar_name):
         description = summary
         if item["url"]:
             description = f"{description}\nDetails und Quelle: {item['url']}"
+        stream_url = STREAM_URLS.get(sender)
+        if stream_url:
+            description = f"{description}\nLive-Stream: {stream_url}"
         lines.append(f"DESCRIPTION:{ics_escape(description)}")
         if sender:
             categories = ",".join(
@@ -943,10 +951,21 @@ def inject_fixtures(html, payload):
     return inject_var(html, "FIXTURES", payload)
 
 
+def html_ranges(ranges):
+    prepared = []
+    for item in ranges:
+        entry = dict(item)
+        stream_url = STREAM_URLS.get(item.get("sender"))
+        if stream_url:
+            entry["stream"] = stream_url
+        prepared.append(entry)
+    return prepared
+
+
 def build_html(ranges, fixtures, layout_path):
     html = layout_path.read_text(encoding="utf-8")
     html = inject_build_time(html, build_stamp())
-    html = inject_data(html, js_payload(ranges))
+    html = inject_data(html, js_payload(html_ranges(ranges)))
     html = inject_fixtures(html, js_payload(fixtures))
     return html
 

@@ -13,6 +13,7 @@ neu aufgebaut.
 - 🏷️ **Filter** nach Sender und Serie (Majors, European Tour, World Series …)
 - 🏆 **Order of Merit** direkt verlinkt — aus der Saison-Karte und im Hero bei
   Majors und European-Tour-Events
+- 📺 **Live-Stream-Button** im Hero an Matchdays für SPORT1 und Pluto.TV
 - 📆 **ICS-Abo** (`webcal://`) inklusive Kopier- und Download-Button
 - 📱 **Responsive** Layout mit Burger-Menü auf kleinen Bildschirmen
 - 🚀 **Automatischer Build** per GitHub Action inklusive Deploy

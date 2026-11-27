@@ -98,10 +98,11 @@ const chip=t=>isMaj(t)?'<span class="chip maj">MAJOR</span>':isWS(t)?'<span clas
 const tv=t=>t.sender?'<span class="chip tv">'+t.sender+'</span>':'';
 const OOM='https://www.dartsrankings.com/';
 const oomBtn=t=>(isMaj(t)||isTour(t))?'<span class="btn alt" role="link" data-oom="'+OOM+'">Order of Merit ↗</span>':'';
+const streamBtn=t=>status(t)==='live'&&t.stream?'<span class="btn alt" role="link" tabindex="0" data-stream="'+t.stream+'" title="Live-Stream öffnen">Stream ↗</span>':'';
 const hs=t=>status(t)==='live'?'HEUTE TURNIERTAG':'in '+until(t)+' Tagen';
 const $=id=>document.getElementById(id);
 $('tk').innerHTML=up.slice(0,6).map((t,i)=>(i?'<span style="margin:0 24px;color:var(--red)">●</span>':'<span class="chip'+(status(t)==='live'?' live':'')+'">'+(status(t)==='live'?'MATCHDAY':'NEXT')+'</span> ')+'<b style="color:var(--gold)">'+rng(t)+'</b> '+nm(t)+' · '+t.details).join('');
-$('h').href=HERO.url;$('h').target='_blank';$('h').rel='noopener';$('h').innerHTML='<div class="board"></div><span class="chip'+(status(HERO)==='live'?' live':'')+'">'+(status(HERO)==='live'?'MATCHDAY':'NÄCHSTES TURNIER')+'</span><h2>'+nm(HERO)+'</h2><div class="when">'+rng(HERO)+' · '+HERO.details+' · '+hs(HERO)+'</div>'+tv(HERO)+'<br><span class="btn">Details →</span>'+oomBtn(HERO);
+$('h').href=HERO.url;$('h').target='_blank';$('h').rel='noopener';$('h').innerHTML='<div class="board"></div><span class="chip'+(status(HERO)==='live'?' live':'')+'">'+(status(HERO)==='live'?'MATCHDAY':'NÄCHSTES TURNIER')+'</span><h2>'+nm(HERO)+'</h2><div class="when">'+rng(HERO)+' · '+HERO.details+' · '+hs(HERO)+'</div>'+tv(HERO)+'<br><span class="btn">Details →</span>'+oomBtn(HERO)+streamBtn(HERO);
 $('n1').textContent=T.length;$('n2').textContent=T.reduce((a,t)=>a+days(t),0);
 $('nx').innerHTML=up.slice(0,5).map(t=>'<div class="s"><a href="'+t.url+'" target="_blank" rel="noopener">'+nm(t).replace('PDC ','')+'</a><b>'+dnum(t)+'</b></div>').join('');
 const sgroup=t=>!t.sender||t.sender.includes(' oder ')?'Unklar':t.sender;
@@ -140,4 +141,5 @@ setTop();addEventListener('load',setTop);addEventListener('resize',setTop);if(do
 const ICS_URL='https://www.moonweb.org/darts/darts.ics',cp=$('icscopy');
 cp.onclick=()=>{const s=cp.querySelector('span'),t=s.textContent;navigator.clipboard.writeText(ICS_URL).then(()=>{s.textContent='Kopiert ✓';setTimeout(()=>{s.textContent=t},1500)},()=>{prompt('ICS-URL kopieren:',ICS_URL)})};
 document.querySelectorAll('[data-oom]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();window.open(el.dataset.oom,'_blank','noopener')});
+document.querySelectorAll('[data-stream]').forEach(el=>{const open=()=>window.open(el.dataset.stream,'_blank','noopener');el.onclick=e=>{e.preventDefault();e.stopPropagation();open()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();open()}}});
 </script></body></html>
