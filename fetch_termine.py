@@ -68,7 +68,7 @@ def is_world_series(item):
     return "Darts Masters" in titel or "World Series" in titel
 
 SPORT1 = "SPORT1"
-PROSIEBEN = "ProSieben"
+PROSIEBEN = "ProSiebenSat.1"
 PLUTO = "Pluto.TV"
 SPORT1_ODER_PLUTO = "SPORT1 oder Pluto.TV"
 
@@ -85,6 +85,29 @@ def _players_finals(item):
     return "Players Championship" in item["titel"] and "Finals" in item["details"]
 
 
+def _ab_2027(item):
+    return item["start"] >= "2027-01-01"
+
+
+def _players_finals_ab_2027(item):
+    return _ab_2027(item) and _players_finals(item)
+
+
+def _prosieben_ab_2027(item):
+    if not _ab_2027(item):
+        return False
+    text = f"{item['titel']} {item.get('event', '')}"
+    return any(
+        name in text
+        for name in (
+            "World Matchplay",
+            "World Cup",
+            "European Championship",
+            "German Darts Grand Prix",
+        )
+    )
+
+
 def _sport1_titel(item):
     text = f"{item['titel']} {item.get('event', '')}"
     return any(
@@ -95,6 +118,7 @@ def _sport1_titel(item):
             "UK Open",
             "World Grand Prix",
             "The Masters",
+            "World Masters",
             "German Open",
             "German Darts Open",
             "Super League",
@@ -110,7 +134,9 @@ SENDER_RULES = [
     ("wm_2026", _wm_2026, SPORT1),
     ("wm_ab_2027", _wm_ab_2027, PROSIEBEN),
     ("world_series_finals", lambda i: "World Series of Darts Finals" in i["titel"], SPORT1),
+    ("players_finals_ab_2027", _players_finals_ab_2027, SPORT1),
     ("players_finals", _players_finals, PLUTO),
+    ("prosieben_ab_2027", _prosieben_ab_2027, PROSIEBEN),
     ("sport1_titel", _sport1_titel, SPORT1),
     ("world_series", lambda i: i.get("serie") == "world_series", PLUTO),
     ("sport1_oder_pluto", _sport1_oder_pluto, SPORT1_ODER_PLUTO),
