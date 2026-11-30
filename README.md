@@ -73,11 +73,14 @@ lokalen Kopien; ein Blick in `--help` lohnt sich.
 
 An Spieltagen werden zusätzlich die konkreten Paarungen des Tages aus
 [api.dartsapi.com](https://dartsapi.com/documentation) geladen und unter dem
-Hero angezeigt. Maßgeblich ist das aktive bzw. nächste Turnier aus dem
-darts1-Kalender: Es werden nur API-Spiele angezeigt, die sich diesem Turnier
-zuordnen lassen. Gibt es für heute keine Spiele mit Anstosszeit, zeigt die Seite
-stattdessen die bereits bekannten Partien von morgen (Überschrift „Morgen“,
-Anstosszeiten ggf. als vorläufig markiert). Gezeigt werden nur Spiele mit
+Hero angezeigt. Das Panel erscheint nur, wenn heute ein Turnier aus dem
+darts1-Kalender läuft oder morgen eines startet; andernfalls werden die
+Matchday-Spiele übersprungen und kein API-Abruf ausgeführt. Maßgeblich ist das
+aktive bzw. morgen startende Turnier: Es werden nur API-Spiele angezeigt, die
+sich diesem Turnier zuordnen lassen **und** deren Datum innerhalb des
+Turnierzeitraums liegt. Gibt es für heute keine Spiele mit Anstosszeit, zeigt
+die Seite stattdessen die bereits bekannten Partien von morgen (Überschrift
+„Morgen“, Anstosszeiten ggf. als vorläufig markiert). Gezeigt werden nur Spiele mit
 bekannter Anstosszeit (Europe/Berlin); jede Zeile verlinkt die passende
 Turnierseite bei darts1.de inklusive Ergebnisse. Die Karten nennen die Runde
 (z. B. Halbfinale, Finale). Liefert dartsapi für den Folgetag nur die

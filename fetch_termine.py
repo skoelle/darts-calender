@@ -875,28 +875,32 @@ def _select_target_ranges(ranges, today):
     ]
     if active:
         return active
-    upcoming = [item for item in ranges if item["start"] >= today_iso]
-    if not upcoming:
-        return []
-    next_start = min(item["start"] for item in upcoming)
-    return [item for item in upcoming if item["start"] == next_start]
+    tomorrow_iso = (today + timedelta(days=1)).isoformat()
+    return [item for item in ranges if item["start"] == tomorrow_iso]
 
 
 def select_fixtures(fixtures, ranges, today):
     targets = _select_target_ranges(ranges, today)
     if not targets:
-        print("Warnung: Kein aktives oder anstehendes Kalender-Turnier gefunden")
+        print("Warnung: Kein aktives oder morgen startendes Kalender-Turnier gefunden")
         return []
 
-    candidates = set()
+    candidates = {}
     for item in targets:
-        candidates.update(_range_candidates(item))
+        for name in _range_candidates(item):
+            candidates.setdefault(name, []).append(item)
 
-    matching = [
-        fixture
-        for fixture in fixtures
-        if normalize_title(fixture["competition"]) in candidates
-    ]
+    def within_range(fixture, item):
+        return item["start"] <= fixture["date"] <= item["end"]
+
+    matching = []
+    for fixture in fixtures:
+        target_items = candidates.get(normalize_title(fixture["competition"]))
+        if not target_items:
+            continue
+        if any(within_range(fixture, item) for item in target_items):
+            matching.append(fixture)
+
     today_iso = today.isoformat()
     selected = [fixture for fixture in matching if fixture["date"] == today_iso]
     if not selected:
@@ -1089,17 +1093,25 @@ def main():
     today = datetime.now(ZoneInfo("Europe/Berlin")).date()
     fixtures = []
     if not args.no_fixtures:
-        if args.fixtures_source:
-            try:
-                payload = json.loads(args.fixtures_source.read_text(encoding="utf-8"))
-                fixtures = normalize_fixtures(payload.get("data") or [], today)
-            except (OSError, ValueError) as error:
-                print(f"Warnung: Matchday-Spiele aus Datei nicht lesbar: {error}")
+        if not _select_target_ranges(ranges, today):
+            print(
+                "Warnung: Kein aktives oder morgen startendes Kalender-Turnier, "
+                "Matchday-Spiele werden uebersprungen"
+            )
         else:
-            fixtures = fetch_fixtures(today)
-        fixtures = select_fixtures(fixtures, ranges, today)
-        fixtures = fix_final_slot(fixtures)
-        fixtures = enrich_fixtures(fixtures, ranges)
+            if args.fixtures_source:
+                try:
+                    payload = json.loads(
+                        args.fixtures_source.read_text(encoding="utf-8")
+                    )
+                    fixtures = normalize_fixtures(payload.get("data") or [], today)
+                except (OSError, ValueError) as error:
+                    print(f"Warnung: Matchday-Spiele aus Datei nicht lesbar: {error}")
+            else:
+                fixtures = fetch_fixtures(today)
+            fixtures = select_fixtures(fixtures, ranges, today)
+            fixtures = fix_final_slot(fixtures)
+            fixtures = enrich_fixtures(fixtures, ranges)
 
     out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
