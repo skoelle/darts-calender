@@ -69,6 +69,16 @@ python3 fetch_termine.py --out-dir dist --html-out dist/index.html
 Optionen wie `--source`, `--et-source` oder `--layout` erlaubt die Arbeit mit
 lokalen Kopien; ein Blick in `--help` lohnt sich.
 
+## 🧪 Tests
+
+Die Sonderfälle der dartsapi-Antworten sind als Fixtures unter
+`tests/fixtures/` abgelegt. Die Testabhängigkeit wird im venv installiert:
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+```
+
 ## 🎯 Matchday-Spiele
 
 An Spieltagen werden zusätzlich die konkreten Paarungen des Tages aus

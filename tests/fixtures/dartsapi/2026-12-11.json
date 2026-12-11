@@ -1,0 +1,489 @@
+{
+    "data": [
+        {
+            "fixture_id": "fx_59a15765613f8ad4",
+            "competition": "Tomorrow's matches",
+            "competition_id": null,
+            "organiser": null,
+            "round": null,
+            "date": "2026-12-10",
+            "date_confirmed": false,
+            "starts_at": "2026-12-10T12:30:00Z",
+            "players": [
+                {
+                    "player_id": "pl_NSAAAP",
+                    "name": "Scott Williams",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_JT10QJ",
+                    "name": "Jeffrey de Zwaan",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_0182f0ebc0563d0a",
+            "competition": "Tomorrow's matches",
+            "competition_id": null,
+            "organiser": null,
+            "round": null,
+            "date": "2026-12-10",
+            "date_confirmed": false,
+            "starts_at": "2026-12-10T13:30:00Z",
+            "players": [
+                {
+                    "player_id": "pl_59VT25",
+                    "name": "Cameron Menzies",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_RRQK1M",
+                    "name": "Jack Drayton",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_386add423c8a60a3",
+            "competition": "Tomorrow's matches",
+            "competition_id": null,
+            "organiser": null,
+            "round": null,
+            "date": "2026-12-10",
+            "date_confirmed": false,
+            "starts_at": "2026-12-10T14:30:00Z",
+            "players": [
+                {
+                    "player_id": "pl_WSE8HJ",
+                    "name": "Callan Rydz",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_76QMEK",
+                    "name": "Kaya Baysal",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_60be753808e0d56e",
+            "competition": "Tomorrow's matches",
+            "competition_id": null,
+            "organiser": null,
+            "round": null,
+            "date": "2026-12-10",
+            "date_confirmed": false,
+            "starts_at": "2026-12-10T15:30:00Z",
+            "players": [
+                {
+                    "player_id": "pl_EYX327",
+                    "name": "Wessel Nijman",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_9DFEAP",
+                    "name": "Jamai van den Herik",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_2924130df99a5fef",
+            "competition": "Tomorrow's matches",
+            "competition_id": null,
+            "organiser": null,
+            "round": null,
+            "date": "2026-12-10",
+            "date_confirmed": false,
+            "starts_at": "2026-12-10T19:00:00Z",
+            "players": [
+                {
+                    "player_id": "pl_HQYG2C",
+                    "name": "Maik Kuivenhoven",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_6VFN04",
+                    "name": "Adam Sevada",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_7a5751af843fb762",
+            "competition": "Tomorrow's matches",
+            "competition_id": null,
+            "organiser": null,
+            "round": null,
+            "date": "2026-12-10",
+            "date_confirmed": false,
+            "starts_at": "2026-12-10T20:00:00Z",
+            "players": [
+                {
+                    "player_id": "pl_0431CW",
+                    "name": "Niels Zonneveld",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_EP82AZ",
+                    "name": "Gary Mawson",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_2434d95049519ebc",
+            "competition": "Tomorrow's matches",
+            "competition_id": null,
+            "organiser": null,
+            "round": null,
+            "date": "2026-12-10",
+            "date_confirmed": false,
+            "starts_at": "2026-12-10T21:00:00Z",
+            "players": [
+                {
+                    "player_id": "pl_8K8HFF",
+                    "name": "James Wade",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_CEB45Z",
+                    "name": "Beau Greaves",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_1c233ccf3e65e51f",
+            "competition": "Tomorrow's matches",
+            "competition_id": null,
+            "organiser": null,
+            "round": null,
+            "date": "2026-12-10",
+            "date_confirmed": false,
+            "starts_at": "2026-12-10T22:00:00Z",
+            "players": [
+                {
+                    "player_id": "pl_2YVCQK",
+                    "name": "Gabriel Clemens",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_J6W1SJ",
+                    "name": "Mal Cuming",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_0d3f43a155b12cb9",
+            "competition": "PDC World Championship",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": "last_128",
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": null,
+            "players": [
+                {
+                    "player_id": "pl_HQYG2C",
+                    "name": "Maik Kuivenhoven",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_6VFN04",
+                    "name": "Adam Sevada",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_9850e6d1a02de5e9",
+            "competition": "PDC World Championship",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": "last_128",
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": null,
+            "players": [
+                {
+                    "player_id": "pl_EYX327",
+                    "name": "Wessel Nijman",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_9DFEAP",
+                    "name": "Jamai van den Herik",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_761b76a20ede2b78",
+            "competition": "PDC World Championship",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": "last_128",
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": null,
+            "players": [
+                {
+                    "player_id": "pl_NSAAAP",
+                    "name": "Scott Williams",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_JT10QJ",
+                    "name": "Jeffrey de Zwaan",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_9e999fa8fc40498b",
+            "competition": "PDC World Championship",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": "last_128",
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": null,
+            "players": [
+                {
+                    "player_id": "pl_WSE8HJ",
+                    "name": "Callan Rydz",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_76QMEK",
+                    "name": "Kaya Baysal",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_cb1632898aae37ea",
+            "competition": "PDC World Championship",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": "last_128",
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": null,
+            "players": [
+                {
+                    "player_id": "pl_59VT25",
+                    "name": "Cameron Menzies",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_RRQK1M",
+                    "name": "Jack Drayton",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_eaa523660ba3c9c1",
+            "competition": "PDC World Championship",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": "last_128",
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": null,
+            "players": [
+                {
+                    "player_id": "pl_2YVCQK",
+                    "name": "Gabriel Clemens",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_J6W1SJ",
+                    "name": "Mal Cuming",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_e051849f6635f717",
+            "competition": "PDC World Championship",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": "last_128",
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": null,
+            "players": [
+                {
+                    "player_id": "pl_0431CW",
+                    "name": "Niels Zonneveld",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_EP82AZ",
+                    "name": "Gary Mawson",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_92b9eff2ca412a3b",
+            "competition": "PDC World Championship",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": "last_128",
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": null,
+            "players": [
+                {
+                    "player_id": "pl_8K8HFF",
+                    "name": "James Wade",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_CEB45Z",
+                    "name": "Beau Greaves",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_f130034fab4a48d1",
+            "competition": "PDC World Championship 2027",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": null,
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": "2026-12-11T19:00:00Z",
+            "players": [
+                {
+                    "player_id": "pl_40BYHA",
+                    "name": "Joe Cullen",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_NE3PBV",
+                    "name": "Tommy Morris",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_1f38c1b69d1d490d",
+            "competition": "PDC World Championship 2027",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": null,
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": "2026-12-11T20:00:00Z",
+            "players": [
+                {
+                    "player_id": "pl_BVVB4F",
+                    "name": "Max Hopp",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_JRMY4Z",
+                    "name": "Greg Ritchie",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_b48962118b2205e0",
+            "competition": "PDC World Championship 2027",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": null,
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": "2026-12-11T21:00:00Z",
+            "players": [
+                {
+                    "player_id": "pl_VEB8HM",
+                    "name": "Luke Littler",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_NBH8QV",
+                    "name": "Christian Kist",
+                    "known": true
+                }
+            ],
+            "price": null
+        },
+        {
+            "fixture_id": "fx_5853659aded0aebe",
+            "competition": "PDC World Championship 2027",
+            "competition_id": "cp_P0X9NS",
+            "organiser": "pdc",
+            "round": null,
+            "date": "2026-12-11",
+            "date_confirmed": false,
+            "starts_at": "2026-12-11T22:00:00Z",
+            "players": [
+                {
+                    "player_id": "pl_FYHTZT",
+                    "name": "Jeffrey de Graaf",
+                    "known": true
+                },
+                {
+                    "player_id": "pl_97RZK5",
+                    "name": "David Fidler",
+                    "known": true
+                }
+            ],
+            "price": null
+        }
+    ],
+    "meta": {
+        "plan": "free",
+        "count": 20,
+        "total": 20,
+        "next_cursor": null,
+        "freshness": {
+            "captured_at": "2026-12-11T09:55:07Z",
+            "age_seconds": 39,
+            "refreshed": "every minute",
+            "behind": false
+        },
+        "notes": [
+            "starts_at is UTC, and null where the order of play gives no time yet. A date marked unconfirmed is not yet fixed by the organiser.",
+            "Every fixture shown on the order of play or the day's card is kept until it is played, so this list holds the coming days between sessions too; date_confirmed is null where the day's card does not say.",
+            "price is empty until live prices are collected again; /v1/probability prices any fixture whose players are both known."
+        ],
+        "prices": {
+            "live": false,
+            "last_held": "2026-12-13",
+            "note": "Prices are history: none is held after 2026-12-13. No live prices are collected."
+        },
+        "request_id": "req_cd313c6696d056c0",
+        "data_as_of": "2026-12-11T09:51:02Z"
+    }
+}
+

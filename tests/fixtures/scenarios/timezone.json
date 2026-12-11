@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "fixture_id": "fx_timezone",
+      "competition": "PDC World Championship",
+      "competition_id": "cp_P0X9NS",
+      "organiser": "pdc",
+      "round": "last_128",
+      "date": "2026-12-11",
+      "date_confirmed": false,
+      "starts_at": "2026-12-11T23:30:00Z",
+      "players": [
+        {"player_id": "pl_7", "name": "Joe Cullen", "known": true},
+        {"player_id": "pl_8", "name": "Tommy Morris", "known": true}
+      ],
+      "price": null
+    }
+  ]
+}

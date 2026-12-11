@@ -1,0 +1,34 @@
+{
+  "data": [
+    {
+      "fixture_id": "fx_women",
+      "competition": "PDC Women's Series",
+      "competition_id": "cp_women",
+      "organiser": "pdc",
+      "round": null,
+      "date": "2026-11-20",
+      "date_confirmed": true,
+      "starts_at": "2026-11-20T12:00:00Z",
+      "players": [
+        {"player_id": "pl_5", "name": "Fallon Sherrock", "known": true},
+        {"player_id": "pl_6", "name": "Beau Greaves", "known": true}
+      ],
+      "price": null
+    },
+    {
+      "fixture_id": "fx_open",
+      "competition": "PDC Grand Slam of Darts",
+      "competition_id": "cp_grandslam",
+      "organiser": "pdc",
+      "round": "last_32",
+      "date": "2026-11-20",
+      "date_confirmed": true,
+      "starts_at": "2026-11-20T20:00:00Z",
+      "players": [
+        {"player_id": "pl_1", "name": "Gerwyn Price", "known": true},
+        {"player_id": "pl_2", "name": "Luke Humphries", "known": true}
+      ],
+      "price": null
+    }
+  ]
+}

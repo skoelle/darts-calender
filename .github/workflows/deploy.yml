@@ -15,8 +15,27 @@ env:
   PYTHON_VERSION: "3.12"
 
 jobs:
+  test:
+    name: Run fixture tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install test dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements-dev.txt
+
+      - name: Run fixture tests
+        run: .venv/bin/python -m pytest -q
+
   build:
     name: Build darts page
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

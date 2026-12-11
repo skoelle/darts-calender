@@ -1,0 +1,34 @@
+{
+  "data": [
+    {
+      "fixture_id": "fx_provisional_stale",
+      "competition": "Tomorrow's matches",
+      "competition_id": null,
+      "organiser": null,
+      "round": null,
+      "date": "2026-12-10",
+      "date_confirmed": false,
+      "starts_at": "2026-12-10T12:30:00Z",
+      "players": [
+        {"player_id": "pl_NSAAAP", "name": "Scott Williams", "known": true},
+        {"player_id": "pl_JT10QJ", "name": "Jeffrey de Zwaan", "known": true}
+      ],
+      "price": null
+    },
+    {
+      "fixture_id": "fx_real_without_time",
+      "competition": "PDC World Championship",
+      "competition_id": "cp_P0X9NS",
+      "organiser": "pdc",
+      "round": "last_128",
+      "date": "2026-12-11",
+      "date_confirmed": false,
+      "starts_at": null,
+      "players": [
+        {"player_id": "pl_NSAAAP", "name": "Scott Williams", "known": true},
+        {"player_id": "pl_JT10QJ", "name": "Jeffrey de Zwaan", "known": true}
+      ],
+      "price": null
+    }
+  ]
+}

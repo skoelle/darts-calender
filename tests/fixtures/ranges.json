@@ -1,0 +1,32 @@
+{
+  "wm_2026": [
+    {
+      "start": "2026-12-11",
+      "end": "2026-12-30",
+      "titel": "PDC Darts-WM",
+      "details": "London",
+      "url": "https://www.darts1.de/dart-wm/dart-wm-teilnehmer.php",
+      "kategorie": "pdc"
+    }
+  ],
+  "grand_slam_2026": [
+    {
+      "start": "2026-11-20",
+      "end": "2026-11-22",
+      "titel": "PDC Grand Slam of Darts",
+      "details": "Wolverhampton",
+      "url": "https://www.darts1.de/grand-slam-of-darts/grand-slam-of-darts.php",
+      "kategorie": "pdc"
+    }
+  ],
+  "future_only": [
+    {
+      "start": "2027-01-02",
+      "end": "2027-01-05",
+      "titel": "PDC Q-School",
+      "details": "Milton Keynes",
+      "url": "",
+      "kategorie": "pdc"
+    }
+  ]
+}

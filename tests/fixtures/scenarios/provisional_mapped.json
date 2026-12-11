@@ -1,0 +1,34 @@
+{
+  "data": [
+    {
+      "fixture_id": "fx_provisional_mapped",
+      "competition": "Tomorrow's matches",
+      "competition_id": null,
+      "organiser": null,
+      "round": null,
+      "date": "2026-11-20",
+      "date_confirmed": false,
+      "starts_at": "2026-11-20T20:00:00Z",
+      "players": [
+        {"player_id": "pl_1", "name": "Gerwyn Price", "known": true},
+        {"player_id": "pl_2", "name": "Luke Humphries", "known": true}
+      ],
+      "price": null
+    },
+    {
+      "fixture_id": "fx_real_mapped",
+      "competition": "PDC Grand Slam of Darts",
+      "competition_id": "cp_grandslam",
+      "organiser": "pdc",
+      "round": "last_16",
+      "date": "2026-11-21",
+      "date_confirmed": false,
+      "starts_at": "2026-11-21T20:00:00Z",
+      "players": [
+        {"player_id": "pl_1", "name": "Gerwyn Price", "known": true},
+        {"player_id": "pl_2", "name": "Luke Humphries", "known": true}
+      ],
+      "price": null
+    }
+  ]
+}

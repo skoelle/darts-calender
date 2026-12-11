@@ -412,14 +412,14 @@ def ics_escape(text):
 
 
 def ics_fold(line):
-    encoded = line.encode("utf-8")
+    encoded = line.encode()
     if len(encoded) <= 75:
         return [line]
     parts = []
     current = b""
     limit = 75
     for char in line:
-        chunk = char.encode("utf-8")
+        chunk = char.encode()
         if len(current) + len(chunk) > limit:
             parts.append(current.decode("utf-8"))
             current = b" "
@@ -454,7 +454,7 @@ def build_ics(ranges, calendar_name):
         if sender:
             summary = f"{summary} [{sender}]"
         digest = hashlib.sha1(
-            f"{item['start']}|{item['end']}|{item['titel']}".encode("utf-8")
+            f"{item['start']}|{item['end']}|{item['titel']}".encode()
         ).hexdigest()
         lines.extend(
             [
@@ -710,6 +710,7 @@ def _fixture_record(item):
         "date": _fixture_date(item, local_start),
         "date_confirmed": item.get("date_confirmed"),
         "provisional": bool(TOMORROW_COMPETITION_RE.match(competition)),
+        "time_tbd": False,
     }
 
 
@@ -720,6 +721,10 @@ def _resolve_provisional_fixtures(records, today):
     ohne Wettbewerb und mit dem Datum des aktuellen Tages. Die Paarungen sind
     aber identisch mit den echten Fixtures des Folgetags, aus denen sich
     Wettbewerb, Runde und Datum uebernehmen lassen.
+
+    Hat das echte Fixture noch keine Uhrzeit (``starts_at`` fehlt), werden die
+    veralteten Uhrzeiten der provisorischen Gruppe verworfen: die Partie gilt
+    dann als morgig mit offener Anstosszeit (``time_tbd``).
     """
     tomorrow = today + timedelta(days=1)
     real_by_players = {}
@@ -736,6 +741,8 @@ def _resolve_provisional_fixtures(records, today):
         if not matches:
             record["competition"] = "Morgige Spiele"
             record["date"] = tomorrow
+            record["local_start"] = None
+            record["time_tbd"] = True
             continue
 
         if record["date"] is not None:
@@ -754,7 +761,13 @@ def _resolve_provisional_fixtures(records, today):
         record["competition"] = best["competition"]
         record["competition_id"] = best["competition_id"]
         record["round"] = best["round"]
-        record["date"] = best["date"] or tomorrow
+        if best["local_start"] is not None:
+            record["local_start"] = best["local_start"]
+            record["date"] = best["date"] or tomorrow
+        else:
+            record["date"] = tomorrow
+            record["local_start"] = None
+            record["time_tbd"] = True
 
 
 def _is_excluded_fixture(record):
@@ -782,8 +795,8 @@ def normalize_fixtures(raw, today):
         record
         for record in records
         if not _is_excluded_fixture(record)
-        and record["local_start"] is not None
         and record["date"] is not None
+        and (record["local_start"] is not None or record["time_tbd"])
     ]
     available = _dedupe_fixtures(available)
 
@@ -796,14 +809,25 @@ def normalize_fixtures(raw, today):
                 "competition_id": record["competition_id"],
                 "round": round_code,
                 "round_label": ROUND_LABELS.get(round_code, round_code),
-                "start": record["local_start"].strftime("%H:%M"),
+                "start": (
+                    record["local_start"].strftime("%H:%M")
+                    if record["local_start"] is not None
+                    else ""
+                ),
                 "date": record["date"].isoformat(),
                 "date_confirmed": record["date_confirmed"],
+                "time_tbd": record["time_tbd"],
                 "players": record["players"],
             }
         )
     fixtures.sort(
-        key=lambda f: (f["date"], f["start"], f["competition"], f["players"][0])
+        key=lambda f: (
+            f["date"],
+            f["time_tbd"],
+            f["start"],
+            f["competition"],
+            f["players"][0],
+        )
     )
     return fixtures
 
@@ -818,13 +842,14 @@ def fix_final_slot(fixtures):
     """
     groups = {}
     for fixture in fixtures:
-        key = fixture.get("competition_id") or fixture["competition"]
+        key = (fixture.get("competition_id") or fixture["competition"], fixture["date"])
         groups.setdefault(key, []).append(fixture)
 
     for group in groups.values():
-        if len(group) < 3:
+        timed = [fixture for fixture in group if not fixture.get("time_tbd")]
+        if len(timed) < 3:
             continue
-        ordered = sorted(group, key=lambda f: f["start"])
+        ordered = sorted(timed, key=lambda f: f["start"])
         final = ordered[-1]
         others = ordered[:-1]
         final_rank = ROUND_RANK.get(final["round"], 0)
@@ -902,12 +927,18 @@ def select_fixtures(fixtures, ranges, today):
             matching.append(fixture)
 
     today_iso = today.isoformat()
-    selected = [fixture for fixture in matching if fixture["date"] == today_iso]
-    if not selected:
-        tomorrow_iso = (today + timedelta(days=1)).isoformat()
-        selected = [
-            fixture for fixture in matching if fixture["date"] == tomorrow_iso
-        ]
+    tomorrow_iso = (today + timedelta(days=1)).isoformat()
+    today_fixtures = [fixture for fixture in matching if fixture["date"] == today_iso]
+    tomorrow_fixtures = [
+        fixture for fixture in matching if fixture["date"] == tomorrow_iso
+    ]
+    tomorrow_tbd = [
+        fixture for fixture in tomorrow_fixtures if fixture.get("time_tbd")
+    ]
+    if today_fixtures:
+        selected = today_fixtures + tomorrow_tbd
+    else:
+        selected = tomorrow_fixtures or today_fixtures
     if not selected:
         titles = ", ".join(item["titel"] for item in targets)
         print(f"Warnung: Keine Matchday-Spiele zum Kalender-Turnier: {titles}")
@@ -1148,7 +1179,7 @@ def main():
     print(f"Matchday-Spiele: {len(fixtures)}")
     for fixture in fixtures:
         print(
-            f"  {fixture['start']}  {fixture['round_label']}  "
+            f"  {fixture['start'] or 'offen'}  {fixture['round_label']}  "
             f"{fixture['players'][0]} vs. {fixture['players'][1]}"
         )
     if removed:
