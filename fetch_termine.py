@@ -722,9 +722,10 @@ def _resolve_provisional_fixtures(records, today):
     aber identisch mit den echten Fixtures des Folgetags, aus denen sich
     Wettbewerb, Runde und Datum uebernehmen lassen.
 
-    Hat das echte Fixture noch keine Uhrzeit (``starts_at`` fehlt), werden die
-    veralteten Uhrzeiten der provisorischen Gruppe verworfen: die Partie gilt
-    dann als morgig mit offener Anstosszeit (``time_tbd``).
+    Hat das echte Fixture noch keine Uhrzeit (``starts_at`` fehlt), bleibt die
+    Uhrzeit der provisorischen Gruppe erhalten (offizielle Anstosszeit ohne
+    Werbepause) und die Partie wird auf morgen datiert. Nur wenn auch die
+    provisorische Gruppe keine Zeit hat, gilt sie als offen (``time_tbd``).
     """
     tomorrow = today + timedelta(days=1)
     real_by_players = {}
@@ -741,8 +742,7 @@ def _resolve_provisional_fixtures(records, today):
         if not matches:
             record["competition"] = "Morgige Spiele"
             record["date"] = tomorrow
-            record["local_start"] = None
-            record["time_tbd"] = True
+            record["time_tbd"] = record["local_start"] is None
             continue
 
         if record["date"] is not None:
@@ -766,8 +766,37 @@ def _resolve_provisional_fixtures(records, today):
             record["date"] = best["date"] or tomorrow
         else:
             record["date"] = tomorrow
-            record["local_start"] = None
-            record["time_tbd"] = True
+            record["time_tbd"] = record["local_start"] is None
+
+
+def _fill_missing_rounds(records):
+    """Fuellt fehlende Rundenangaben, wenn sie eindeutig ableitbar sind.
+
+    Vorrunden-Fixtures kommen teils ohne ``round``, waehrend dieselbe
+    ``competition_id`` an anderer Stelle die Runde nennt. Geraten wird nur,
+    wenn pro Tag oder insgesamt genau eine Runde bekannt ist.
+    """
+    per_day = {}
+    per_competition = {}
+    for record in records:
+        round_code = record["round"]
+        if not round_code or not record["competition_id"]:
+            continue
+        per_day.setdefault((record["competition_id"], record["date"]), set()).add(
+            round_code
+        )
+        per_competition.setdefault(record["competition_id"], set()).add(round_code)
+
+    for record in records:
+        if record["round"] or not record["competition_id"]:
+            continue
+        same_day = per_day.get((record["competition_id"], record["date"])) or set()
+        if len(same_day) == 1:
+            record["round"] = next(iter(same_day))
+            continue
+        known = per_competition.get(record["competition_id"]) or set()
+        if len(known) == 1:
+            record["round"] = next(iter(known))
 
 
 def _is_excluded_fixture(record):
@@ -790,6 +819,7 @@ def normalize_fixtures(raw, today):
         record for record in (_fixture_record(item) for item in raw) if record
     ]
     _resolve_provisional_fixtures(records, today)
+    _fill_missing_rounds(records)
 
     available = [
         record
@@ -817,6 +847,7 @@ def normalize_fixtures(raw, today):
                 "date": record["date"].isoformat(),
                 "date_confirmed": record["date_confirmed"],
                 "time_tbd": record["time_tbd"],
+                "provisional": record["provisional"],
                 "players": record["players"],
             }
         )
@@ -932,11 +963,11 @@ def select_fixtures(fixtures, ranges, today):
     tomorrow_fixtures = [
         fixture for fixture in matching if fixture["date"] == tomorrow_iso
     ]
-    tomorrow_tbd = [
-        fixture for fixture in tomorrow_fixtures if fixture.get("time_tbd")
+    tomorrow_provisional = [
+        fixture for fixture in tomorrow_fixtures if fixture.get("provisional")
     ]
     if today_fixtures:
-        selected = today_fixtures + tomorrow_tbd
+        selected = today_fixtures + tomorrow_provisional
     else:
         selected = tomorrow_fixtures or today_fixtures
     if not selected:

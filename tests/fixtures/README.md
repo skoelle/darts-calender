@@ -23,7 +23,7 @@ aus den damaligen Commit-Diffs nachgebaute Antworten im gleichen Format
 |---|---|
 | `scenarios/provisional_mapped.json` | `"Tomorrow's matches"` wird per Spielerpaar dem echten Fixture zugeordnet |
 | `scenarios/provisional_unmatched.json` | Provisorische Gruppe ohne echtes Fixture → „Morgige Spiele" |
-| `scenarios/provisional_stale.json` | Veraltete Uhrzeit + echtes Fixture ohne `starts_at` → morgen, Uhrzeit offen |
+| `scenarios/provisional_stale.json` | Veraltete Uhrzeit + echtes Fixture ohne `starts_at` → morgen mit offizieller Provisoriumszeit |
 | `scenarios/women.json` | Women-Wettbewerbe werden ausgeblendet |
 | `scenarios/timezone.json` | UTC → Europe/Berlin über Tagesgrenze |
 | `scenarios/invalid_players.json` | Fixtures ohne genau zwei benannte Spieler werden verworfen |

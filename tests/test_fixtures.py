@@ -35,10 +35,24 @@ def test_2026_12_11_snapshot_shows_4_today_and_8_tomorrow_tbd():
     assert len(today_fixtures) == 4
     assert len(tomorrow_fixtures) == 8
     assert all(f["time_tbd"] is False for f in today_fixtures)
-    assert all(f["start"] == "" and f["time_tbd"] is True for f in tomorrow_fixtures)
+    assert all(f["time_tbd"] is False for f in tomorrow_fixtures)
+    assert all(f["provisional"] is True for f in tomorrow_fixtures)
+    assert all(f["provisional"] is False for f in today_fixtures)
     assert not [f for f in fixtures if f["date"] == "2026-12-10"]
 
     assert {f["start"] for f in today_fixtures} == {"20:00", "21:00", "22:00", "23:00"}
+    assert {f["start"] for f in tomorrow_fixtures} == {
+        "13:30",
+        "14:30",
+        "15:30",
+        "16:30",
+        "20:00",
+        "21:00",
+        "22:00",
+        "23:00",
+    }
+    assert {f["round_label"] for f in today_fixtures} == {"Letzte 128"}
+    assert {f["round_label"] for f in tomorrow_fixtures} == {"Letzte 128"}
     assert {f["players"][0] for f in today_fixtures} == {
         "Joe Cullen",
         "Max Hopp",
@@ -73,11 +87,12 @@ def test_provisional_unmatched_becomes_morgige_spiele():
     fixture = fixtures[0]
     assert fixture["date"] == "2026-11-21"
     assert fixture["competition"] == "Morgige Spiele"
-    assert fixture["start"] == ""
-    assert fixture["time_tbd"] is True
+    assert fixture["start"] == "20:00"
+    assert fixture["time_tbd"] is False
+    assert fixture["provisional"] is True
 
 
-def test_provisional_stale_time_is_not_promoted_to_today():
+def test_provisional_stale_time_moves_to_tomorrow():
     today = date(2026, 12, 11)
     fixtures = ft.normalize_fixtures(data("scenarios", "provisional_stale.json"), today)
 
@@ -86,8 +101,9 @@ def test_provisional_stale_time_is_not_promoted_to_today():
     assert fixture["date"] == "2026-12-12"
     assert fixture["competition"] == "PDC World Championship"
     assert fixture["round"] == "last_128"
-    assert fixture["start"] == ""
-    assert fixture["time_tbd"] is True
+    assert fixture["start"] == "13:30"
+    assert fixture["time_tbd"] is False
+    assert fixture["provisional"] is True
 
 
 def test_women_competitions_are_excluded():
@@ -124,6 +140,75 @@ def test_date_confirmed_is_propagated():
 
     assert len(fixtures) == 1
     assert fixtures[0]["date_confirmed"] is False
+
+
+def test_missing_round_is_inferred_from_same_day():
+    today = date(2026, 11, 20)
+    raw = [
+        {
+            "competition": "PDC World Championship",
+            "competition_id": "cp_x",
+            "round": "last_128",
+            "date": "2026-11-20",
+            "date_confirmed": False,
+            "starts_at": None,
+            "players": [{"name": "X"}, {"name": "Y"}],
+        },
+        {
+            "competition": "PDC World Championship 2027",
+            "competition_id": "cp_x",
+            "round": None,
+            "date": "2026-11-20",
+            "date_confirmed": False,
+            "starts_at": "2026-11-20T19:00:00Z",
+            "players": [{"name": "A"}, {"name": "B"}],
+        },
+    ]
+
+    fixtures = ft.normalize_fixtures(raw, today)
+
+    assert len(fixtures) == 1
+    assert fixtures[0]["round"] == "last_128"
+    assert fixtures[0]["round_label"] == "Letzte 128"
+
+
+def test_ambiguous_rounds_are_not_inferred():
+    today = date(2026, 11, 20)
+    raw = [
+        {
+            "competition": "PDC World Championship",
+            "competition_id": "cp_x",
+            "round": "semi_final",
+            "date": "2026-11-20",
+            "date_confirmed": False,
+            "starts_at": "2026-11-20T20:00:00Z",
+            "players": [{"name": "A"}, {"name": "B"}],
+        },
+        {
+            "competition": "PDC World Championship",
+            "competition_id": "cp_x",
+            "round": "final",
+            "date": "2026-11-20",
+            "date_confirmed": False,
+            "starts_at": "2026-11-20T22:00:00Z",
+            "players": [{"name": "C"}, {"name": "D"}],
+        },
+        {
+            "competition": "PDC World Championship",
+            "competition_id": "cp_x",
+            "round": None,
+            "date": "2026-11-20",
+            "date_confirmed": False,
+            "starts_at": "2026-11-20T21:00:00Z",
+            "players": [{"name": "E"}, {"name": "F"}],
+        },
+    ]
+
+    fixtures = ft.normalize_fixtures(raw, today)
+    by_players = {tuple(f["players"]): f for f in fixtures}
+
+    assert by_players[("E", "F")]["round"] == ""
+    assert by_players[("E", "F")]["round_label"] == ""
 
 
 def test_final_slot_replaces_stale_pairing():
