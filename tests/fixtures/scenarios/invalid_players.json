@@ -1,48 +1,44 @@
 {
-  "data": [
+  "count": 3,
+  "results": [
     {
-      "fixture_id": "fx_one_player",
-      "competition": "PDC Grand Slam of Darts",
-      "competition_id": "cp_grandslam",
-      "organiser": "pdc",
-      "round": "last_32",
-      "date": "2026-11-20",
-      "date_confirmed": true,
-      "starts_at": "2026-11-20T12:00:00Z",
-      "players": [
-        {"player_id": "pl_1", "name": "Gerwyn Price", "known": true}
-      ],
-      "price": null
+      "id": 7011,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 1, "name": "Gerwyn Price"},
+      "player2": null,
+      "match_date": "2026-12-17T20:00:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 128"
     },
     {
-      "fixture_id": "fx_empty_name",
-      "competition": "PDC Grand Slam of Darts",
-      "competition_id": "cp_grandslam",
-      "organiser": "pdc",
-      "round": "last_32",
-      "date": "2026-11-20",
-      "date_confirmed": true,
-      "starts_at": "2026-11-20T13:00:00Z",
-      "players": [
-        {"player_id": "pl_1", "name": "Gerwyn Price", "known": true},
-        {"player_id": "pl_2", "name": "", "known": false}
-      ],
-      "price": null
+      "id": 7012,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 1, "name": "Gerwyn Price"},
+      "player2": {"id": 2, "name": ""},
+      "match_date": "2026-12-17T21:00:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 128"
     },
     {
-      "fixture_id": "fx_valid",
-      "competition": "PDC Grand Slam of Darts",
-      "competition_id": "cp_grandslam",
-      "organiser": "pdc",
-      "round": "last_32",
-      "date": "2026-11-20",
-      "date_confirmed": true,
-      "starts_at": "2026-11-20T20:00:00Z",
-      "players": [
-        {"player_id": "pl_1", "name": "Gerwyn Price", "known": true},
-        {"player_id": "pl_2", "name": "Luke Humphries", "known": true}
-      ],
-      "price": null
+      "id": 7013,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 1, "name": "Gerwyn Price"},
+      "player2": {"id": 2, "name": "Luke Humphries"},
+      "match_date": "2026-12-17T22:00:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 128"
     }
   ]
 }

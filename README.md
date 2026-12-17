@@ -9,7 +9,7 @@ neu aufgebaut.
 - 📅 **Karten- und Tabellenansicht** mit Umschalter
 - 🔴 **Matchday-Status**: Turniertage, Countdown und "Als nächstes"-Liste
 - 🎯 **Matchday-Spiele**: an Spieltagen die konkreten Paarungen des Tages
-  (via [api.dartsapi.com](https://dartsapi.com/documentation))
+  (via [Bzzoiro Sports Data](https://sports.bzzoiro.com/docs/darts/))
 - 🏷️ **Filter** nach Sender und Serie (Majors, European Tour, World Series …)
 - 🏆 **Order of Merit** direkt verlinkt — aus der Saison-Karte und im Hero bei
   Majors und European-Tour-Events
@@ -71,7 +71,7 @@ lokalen Kopien; ein Blick in `--help` lohnt sich.
 
 ## 🧪 Tests
 
-Die Sonderfälle der dartsapi-Antworten sind als Fixtures unter
+Die Bzzoiro-Antworten und Sonderfälle sind als synthetische Fixtures unter
 `tests/fixtures/` abgelegt. Die Testabhängigkeit wird im venv installiert:
 
 ```bash
@@ -81,37 +81,32 @@ Die Sonderfälle der dartsapi-Antworten sind als Fixtures unter
 
 ## 🎯 Matchday-Spiele
 
-An Spieltagen werden zusätzlich die konkreten Paarungen des Tages aus
-[api.dartsapi.com](https://dartsapi.com/documentation) geladen und unter dem
+An Spieltagen werden zusätzlich die konkreten Paarungen des Tages aus der
+[Bzzoiro Darts API](https://sports.bzzoiro.com/docs/darts/) geladen und unter dem
 Hero angezeigt. Das Panel erscheint nur, wenn heute ein Turnier aus dem
 darts1-Kalender läuft oder morgen eines startet; andernfalls werden die
 Matchday-Spiele übersprungen und kein API-Abruf ausgeführt. Maßgeblich ist das
 aktive bzw. morgen startende Turnier: Es werden nur API-Spiele angezeigt, die
 sich diesem Turnier zuordnen lassen **und** deren Datum innerhalb des
-Turnierzeitraums liegt. Gibt es für heute keine Spiele mit Anstosszeit, zeigt
-die Seite stattdessen die bereits bekannten Partien von morgen (Überschrift
-„Morgen“, Anstosszeiten ggf. als vorläufig markiert). Gezeigt werden nur Spiele mit
-bekannter Anstosszeit (Europe/Berlin); jede Zeile verlinkt die passende
-Turnierseite bei darts1.de inklusive Ergebnisse. Die Karten nennen die Runde
-(z. B. Halbfinale, Finale). Liefert dartsapi für den Folgetag nur die
-generische Gruppe „Tomorrow's matches“, werden die Paarungen über die
-Spielernamen dem echten Wettbewerb und Datum zugeordnet. Wettbewerbe mit
-„Women“ im Namen werden im Matchday-Panel nicht angezeigt. Lässt sich ein
-API-Wettbewerb keinem Kalender-Turnier zuordnen, bleibt das Panel leer und der
-Build loggt eine Warnung, statt ein falsches Turnier anzuzeigen. Ist der
-Finalslot bei dartsapi mit einer veralteten Paarung belegt, zeigt die Seite
-stattdessen die Sieger der beiden Halbfinals als Platzhalter.
-Dafür wird der API-Key in der
-Umgebungsvariable `DARTS_API_KEY` erwartet:
+Turnierzeitraums liegt. Beendete Partien werden ausgeblendet. Gibt es für heute
+keine laufenden oder geplanten Spiele, zeigt die Seite stattdessen die Partien
+von morgen (Überschrift „Morgen“). Gezeigt werden nur Spiele mit bekannter
+Anstosszeit (Europe/Berlin); jede Zeile verlinkt die passende Turnierseite bei
+darts1.de inklusive Ergebnisse. Die Karten nennen die Runde (z. B. Halbfinale,
+Finale). Wettbewerbe mit „Women“ im Namen werden im Matchday-Panel nicht
+angezeigt. Lässt sich ein API-Wettbewerb keinem Kalender-Turnier zuordnen,
+bleibt das Panel leer und der Build loggt eine Warnung, statt ein falsches
+Turnier anzuzeigen. Dafür wird der API-Key in der Umgebungsvariable
+`BZZOIRO_API_KEY` erwartet:
 
 ```bash
-DARTS_API_KEY="da_live_..." ./run.sh
+BZZOIRO_API_KEY="..." ./run.sh
 ```
 
 Ohne Key oder bei API-Fehlern läuft der Build normal weiter, es werden nur
 keine Spiele eingeblendet. Für Tests gibt es `--fixtures-source <datei.json>`
-(lokale API-Antwort) und `--no-fixtures`. Der kostenlose Tarif erlaubt 60
-Anfragen pro Minute bzw. 500 pro Tag.
+(lokale API-Antwort) und `--no-fixtures`. Der kostenlose Tarif erlaubt 100
+Anfragen pro Tag.
 
 ## 🗂️ Aufbau
 

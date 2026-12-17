@@ -1,34 +1,31 @@
 {
-  "data": [
+  "count": 2,
+  "results": [
     {
-      "fixture_id": "fx_women",
-      "competition": "PDC Women's Series",
-      "competition_id": "cp_women",
-      "organiser": "pdc",
-      "round": null,
-      "date": "2026-11-20",
-      "date_confirmed": true,
-      "starts_at": "2026-11-20T12:00:00Z",
-      "players": [
-        {"player_id": "pl_5", "name": "Fallon Sherrock", "known": true},
-        {"player_id": "pl_6", "name": "Beau Greaves", "known": true}
-      ],
-      "price": null
+      "id": 7021,
+      "tournament": {
+        "id": 900,
+        "name": "PDC Women's Series 2026",
+        "category": "pdc_affiliate"
+      },
+      "player1": {"id": 5, "name": "Fallon Sherrock"},
+      "player2": {"id": 6, "name": "Beau Greaves"},
+      "match_date": "2026-11-20T12:00:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 32"
     },
     {
-      "fixture_id": "fx_open",
-      "competition": "PDC Grand Slam of Darts",
-      "competition_id": "cp_grandslam",
-      "organiser": "pdc",
-      "round": "last_32",
-      "date": "2026-11-20",
-      "date_confirmed": true,
-      "starts_at": "2026-11-20T20:00:00Z",
-      "players": [
-        {"player_id": "pl_1", "name": "Gerwyn Price", "known": true},
-        {"player_id": "pl_2", "name": "Luke Humphries", "known": true}
-      ],
-      "price": null
+      "id": 7022,
+      "tournament": {
+        "id": 199,
+        "name": "Grand Slam of Darts 2026, Group A",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 1, "name": "Gerwyn Price"},
+      "player2": {"id": 2, "name": "Luke Humphries"},
+      "match_date": "2026-11-20T20:00:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 32"
     }
   ]
 }

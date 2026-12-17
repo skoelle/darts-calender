@@ -1,32 +1,21 @@
-# Test-Fixtures (dartsapi.com)
+# Test-Fixtures (Bzzoiro)
 
-Diese Fixtures bilden die dartsapi.com-Antworten nach, die in der Vergangenheit
-Sonderbehandlungen in `fetch_termine.py` nötig gemacht haben.
+Diese Fixtures bilden die Bzzoiro-Darts-API-Antworten (`GET /darts/api/v2/matches/`)
+nach, die in `fetch_termine.py` verarbeitet werden. Alle Dateien sind synthetisch
+und enthalten keine API-Keys.
 
-## Echte Rohdaten
+## Struktur
 
-- `dartsapi/2026-12-11.json` – vollständige Antwort von `GET /v1/fixtures` mit
-  `from=2026-12-10`, `to=2026-12-12`, `limit=200` (abgerufen am 11.12.2026).
-  Enthält drei Gruppen:
-  - `"Tomorrow's matches"` (8 Partien, Datum 2026-12-10, veraltete Uhrzeiten)
-  - `"PDC World Championship"` (dieselben 8 Partien, Datum 2026-12-11, `starts_at: null`)
-  - `"PDC World Championship 2027"` (4 Partien mit echten Uhrzeiten am 11.12.)
-  Kein API-Key ist in der Datei enthalten.
-
-## Synthetische Szenarien
-
-Die historischen API-Antworten wurden nie gespeichert; `scenarios/*.json` sind
-aus den damaligen Commit-Diffs nachgebaute Antworten im gleichen Format
-(`{"data": [...]}`).
+- `bzzoiro/2026-12-17.json` – Beispielantwort mit heute beendeten, laufenden und
+  geplanten Partien, morgigen Partien sowie einem Women-Wettbewerb.
+- `scenarios/*.json` – kleine Szenarien für Sonderfälle im Bzzoiro-Format
+  (`{"results": [...]}`).
 
 | Datei | Sonderfall |
 |---|---|
-| `scenarios/provisional_mapped.json` | `"Tomorrow's matches"` wird per Spielerpaar dem echten Fixture zugeordnet |
-| `scenarios/provisional_unmatched.json` | Provisorische Gruppe ohne echtes Fixture → „Morgige Spiele" |
-| `scenarios/provisional_stale.json` | Veraltete Uhrzeit + echtes Fixture ohne `starts_at` → morgen mit offizieller Provisoriumszeit |
+| `scenarios/tomorrow_fallback.json` | Heute nur beendete Partie → morgen geplante Partie wird angezeigt |
 | `scenarios/women.json` | Women-Wettbewerbe werden ausgeblendet |
 | `scenarios/timezone.json` | UTC → Europe/Berlin über Tagesgrenze |
-| `scenarios/invalid_players.json` | Fixtures ohne genau zwei benannte Spieler werden verworfen |
-| `scenarios/date_confirmed.json` | `date_confirmed: false` wird durchgereicht |
+| `scenarios/invalid_players.json` | Partien ohne zwei benannte Spieler werden verworfen |
 
 `ranges.json` enthält passende Kalender-Zeiträume für die Tests.

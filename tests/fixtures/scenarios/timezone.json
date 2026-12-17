@@ -1,19 +1,18 @@
 {
-  "data": [
+  "count": 1,
+  "results": [
     {
-      "fixture_id": "fx_timezone",
-      "competition": "PDC World Championship",
-      "competition_id": "cp_P0X9NS",
-      "organiser": "pdc",
-      "round": "last_128",
-      "date": "2026-12-11",
-      "date_confirmed": false,
-      "starts_at": "2026-12-11T23:30:00Z",
-      "players": [
-        {"player_id": "pl_7", "name": "Joe Cullen", "known": true},
-        {"player_id": "pl_8", "name": "Tommy Morris", "known": true}
-      ],
-      "price": null
+      "id": 7001,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 1, "name": "Joe Cullen"},
+      "player2": {"id": 2, "name": "Tommy Morris"},
+      "match_date": "2026-12-17T23:30:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 128"
     }
   ]
 }

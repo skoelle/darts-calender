@@ -1,0 +1,142 @@
+{
+  "count": 5,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 6901,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major",
+        "is_active": true
+      },
+      "player1": {
+        "id": 1,
+        "name": "Mensur Suljović",
+        "short_name": "Suljović M.",
+        "country_code": "AT"
+      },
+      "player2": {
+        "id": 2,
+        "name": "Stef Kosters",
+        "short_name": "Kosters S.",
+        "country_code": "NL"
+      },
+      "match_date": "2026-12-17T12:45:00+00:00",
+      "status": "finished",
+      "round_name": "Round of 128",
+      "player1_sets": 3,
+      "player2_sets": 0,
+      "winner_id": 1
+    },
+    {
+      "id": 6902,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major",
+        "is_active": true
+      },
+      "player1": {
+        "id": 3,
+        "name": "Ricky Evans",
+        "short_name": "Evans R.",
+        "country_code": "EN"
+      },
+      "player2": {
+        "id": 4,
+        "name": "Darryl Pilgrim",
+        "short_name": "Pilgrim D.",
+        "country_code": "EN"
+      },
+      "match_date": "2026-12-17T22:15:00+00:00",
+      "status": "live",
+      "round_name": "Round of 128",
+      "player1_sets": 2,
+      "player2_sets": 1,
+      "winner_id": null
+    },
+    {
+      "id": 6903,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major",
+        "is_active": true
+      },
+      "player1": {
+        "id": 5,
+        "name": "Gerwyn Price",
+        "short_name": "Price G.",
+        "country_code": "WA"
+      },
+      "player2": {
+        "id": 6,
+        "name": "Luke Humphries",
+        "short_name": "Humphries L.",
+        "country_code": "EN"
+      },
+      "match_date": "2026-12-17T20:15:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 128",
+      "player1_sets": null,
+      "player2_sets": null,
+      "winner_id": null
+    },
+    {
+      "id": 6904,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major",
+        "is_active": true
+      },
+      "player1": {
+        "id": 7,
+        "name": "Luke Littler",
+        "short_name": "Littler L.",
+        "country_code": "EN"
+      },
+      "player2": {
+        "id": 8,
+        "name": "Adam Sevada",
+        "short_name": "Sevada A.",
+        "country_code": "US"
+      },
+      "match_date": "2026-12-18T12:45:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 64",
+      "player1_sets": null,
+      "player2_sets": null,
+      "winner_id": null
+    },
+    {
+      "id": 6905,
+      "tournament": {
+        "id": 208,
+        "name": "Modus Super Series Womens Week 2026",
+        "category": "other",
+        "is_active": true
+      },
+      "player1": {
+        "id": 9,
+        "name": "Watson E.",
+        "short_name": "Watson E.",
+        "country_code": "WA"
+      },
+      "player2": {
+        "id": 10,
+        "name": "Tracy Feiertag",
+        "short_name": "Feiertag T.",
+        "country_code": "US"
+      },
+      "match_date": "2026-12-17T22:00:00+00:00",
+      "status": "scheduled",
+      "round_name": "",
+      "player1_sets": null,
+      "player2_sets": null,
+      "winner_id": null
+    }
+  ]
+}

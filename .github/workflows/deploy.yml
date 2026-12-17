@@ -47,7 +47,7 @@ jobs:
       - name: Generate page, ICS and JSON
         run: python3 fetch_termine.py --out-dir dist --html-out dist/index.html
         env:
-          DARTS_API_KEY: ${{ secrets.DARTS_API_KEY }}
+          BZZOIRO_API_KEY: ${{ secrets.BZZOIRO_API_KEY }}
 
       - name: Validate output
         run: |
@@ -116,4 +116,4 @@ jobs:
 #   IONOS_SFTP_HOST     - IONOS SFTP server hostname
 #   IONOS_SFTP_USER     - IONOS SFTP username
 #   IONOS_SFTP_PASSWORD - IONOS SFTP password
-#   DARTS_API_KEY       - API key for api.dartsapi.com (matchday fixtures)
+#   BZZOIRO_API_KEY     - API key for sports.bzzoiro.com (matchday fixtures)

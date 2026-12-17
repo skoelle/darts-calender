@@ -1,0 +1,31 @@
+{
+  "count": 2,
+  "results": [
+    {
+      "id": 7031,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 1, "name": "Mensur Suljović"},
+      "player2": {"id": 2, "name": "Stef Kosters"},
+      "match_date": "2026-12-17T12:45:00+00:00",
+      "status": "finished",
+      "round_name": "Round of 128"
+    },
+    {
+      "id": 7032,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 7, "name": "Luke Littler"},
+      "player2": {"id": 8, "name": "Adam Sevada"},
+      "match_date": "2026-12-18T12:45:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 128"
+    }
+  ]
+}

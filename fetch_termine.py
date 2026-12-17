@@ -23,7 +23,7 @@ ROBOTS_TOKEN = USER_AGENT.split("/")[0].strip().lower()
 ROBOTS_MAX_BYTES = 500 * 1024
 CATEGORY = "pdc"
 DEFAULT_BLACKLIST = Path(__file__).resolve().parent / "blacklist.txt"
-FIXTURES_API_URL = "https://api.dartsapi.com/v1/fixtures"
+BZZOIRO_API_URL = "https://sports.bzzoiro.com/darts/api/v2/matches/"
 ROUND_LABELS = {
     "last_128": "Letzte 128",
     "last_64": "Letzte 64",
@@ -33,16 +33,6 @@ ROUND_LABELS = {
     "quarter_final": "Viertelfinale",
     "semi_final": "Halbfinale",
     "final": "Finale",
-}
-ROUND_RANK = {
-    "last_128": 1,
-    "last_64": 2,
-    "last_32": 3,
-    "last_32_group": 0,
-    "last_16": 4,
-    "quarter_final": 5,
-    "semi_final": 6,
-    "final": 7,
 }
 
 DATE_RE = re.compile(r"^(\d{2})\.(\d{2})\.(\d{4})\s*(.*)$", re.DOTALL)
@@ -57,7 +47,26 @@ ET_LINK_RE = re.compile(
 )
 ET_GENERIC_URL_RE = re.compile(r"/european-tour(?:-\d{4})?\.php$")
 WS_URL_RE = re.compile(r"/world-series/")
-TOMORROW_COMPETITION_RE = re.compile(r"^tomorrow'?s matches$", re.IGNORECASE)
+BZZOIRO_ROUND_MAP = {
+    "round of 128": "last_128",
+    "last 128": "last_128",
+    "round of 64": "last_64",
+    "last 64": "last_64",
+    "round of 32": "last_32",
+    "last 32": "last_32",
+    "round of 16": "last_16",
+    "last 16": "last_16",
+    "quarter final": "quarter_final",
+    "quarter finals": "quarter_final",
+    "quarterfinal": "quarter_final",
+    "quarterfinals": "quarter_final",
+    "semi final": "semi_final",
+    "semi finals": "semi_final",
+    "semifinal": "semi_final",
+    "semifinals": "semi_final",
+    "final": "final",
+}
+FIXTURE_ACTIVE_STATUSES = {"live", "scheduled", "upcoming"}
 FIXTURE_EXCLUDE_PATTERNS = ("women",)
 
 
@@ -632,22 +641,22 @@ def fetch(url):
 
 
 def fetch_fixtures(today):
-    key = os.environ.get("DARTS_API_KEY", "").strip()
+    key = os.environ.get("BZZOIRO_API_KEY", "").strip()
     if not key:
-        print("Warnung: DARTS_API_KEY nicht gesetzt, Matchday-Spiele werden uebersprungen")
+        print("Warnung: BZZOIRO_API_KEY nicht gesetzt, Matchday-Spiele werden uebersprungen")
         return []
 
     query = urllib.parse.urlencode(
         {
-            "from": (today - timedelta(days=1)).isoformat(),
-            "to": (today + timedelta(days=1)).isoformat(),
+            "date_from": (today - timedelta(days=1)).isoformat(),
+            "date_to": (today + timedelta(days=1)).isoformat(),
             "limit": 200,
         }
     )
     request = urllib.request.Request(
-        f"{FIXTURES_API_URL}?{query}",
+        f"{BZZOIRO_API_URL}?{query}",
         headers={
-            "Authorization": f"Bearer {key}",
+            "Authorization": f"Token {key}",
             "Accept": "application/json",
             "User-Agent": USER_AGENT,
         },
@@ -658,20 +667,22 @@ def fetch_fixtures(today):
     except (OSError, ValueError) as error:
         print(f"Warnung: Matchday-Spiele nicht ladbar: {error}")
         return []
-    return normalize_fixtures(payload.get("data") or [], today)
+    return normalize_fixtures(payload.get("results") or [], today)
 
 
 def _fixture_players(item):
-    players = [
-        (player.get("name") or "").strip() for player in (item.get("players") or [])
-    ]
-    if len(players) != 2 or not all(players):
+    players = []
+    for key in ("player1", "player2"):
+        player = item.get(key) or {}
+        name = (player.get("name") or "").strip()
+        players.append(name)
+    if not all(players):
         return None
     return players
 
 
 def _parse_fixture_start(item):
-    start = item.get("starts_at")
+    start = item.get("match_date")
     if not start:
         return None
     try:
@@ -682,91 +693,32 @@ def _parse_fixture_start(item):
         return None
 
 
-def _fixture_date(item, local_start):
-    if local_start is not None:
-        return local_start.date()
-    raw_date = item.get("date")
-    if not raw_date:
-        return None
-    try:
-        return date.fromisoformat(raw_date)
-    except ValueError:
-        return None
+def _round_code(name):
+    text = re.sub(r"[^a-z0-9]+", " ", (name or "").casefold()).strip()
+    return BZZOIRO_ROUND_MAP.get(text, "")
 
 
 def _fixture_record(item):
     players = _fixture_players(item)
     if players is None:
         return None
+    status = (item.get("status") or "").strip().casefold()
+    if status not in FIXTURE_ACTIVE_STATUSES:
+        return None
     local_start = _parse_fixture_start(item)
-    competition = (item.get("competition") or "").strip()
+    if local_start is None:
+        return None
+    tournament = item.get("tournament") or {}
+    competition = (tournament.get("name") or "").strip()
     return {
         "players": players,
         "key": frozenset(players),
         "competition": competition,
-        "competition_id": item.get("competition_id") or "",
-        "round": item.get("round") or "",
+        "competition_id": str(tournament.get("id") or ""),
+        "round": _round_code(item.get("round_name")),
         "local_start": local_start,
-        "date": _fixture_date(item, local_start),
-        "date_confirmed": item.get("date_confirmed"),
-        "provisional": bool(TOMORROW_COMPETITION_RE.match(competition)),
-        "time_tbd": False,
+        "date": local_start.date(),
     }
-
-
-def _resolve_provisional_fixtures(records, today):
-    """Ordnet provisorische "Tomorrow's matches" dem echten Fixture zu.
-
-    dartsapi liefert fuer den naechsten Spieltag teils eine generische Gruppe
-    ohne Wettbewerb und mit dem Datum des aktuellen Tages. Die Paarungen sind
-    aber identisch mit den echten Fixtures des Folgetags, aus denen sich
-    Wettbewerb, Runde und Datum uebernehmen lassen.
-
-    Hat das echte Fixture noch keine Uhrzeit (``starts_at`` fehlt), bleibt die
-    Uhrzeit der provisorischen Gruppe erhalten (offizielle Anstosszeit ohne
-    Werbepause) und die Partie wird auf morgen datiert. Nur wenn auch die
-    provisorische Gruppe keine Zeit hat, gilt sie als offen (``time_tbd``).
-    """
-    tomorrow = today + timedelta(days=1)
-    real_by_players = {}
-    for record in records:
-        if record["provisional"]:
-            continue
-        real_by_players.setdefault(record["key"], []).append(record)
-
-    for record in records:
-        if not record["provisional"]:
-            continue
-
-        matches = real_by_players.get(record["key"]) or []
-        if not matches:
-            record["competition"] = "Morgige Spiele"
-            record["date"] = tomorrow
-            record["time_tbd"] = record["local_start"] is None
-            continue
-
-        if record["date"] is not None:
-            best = min(
-                matches,
-                key=lambda match: (
-                    abs((match["date"] - record["date"]).days)
-                    if match["date"] is not None
-                    else 999,
-                    match["date"] or date.max,
-                ),
-            )
-        else:
-            best = matches[0]
-
-        record["competition"] = best["competition"]
-        record["competition_id"] = best["competition_id"]
-        record["round"] = best["round"]
-        if best["local_start"] is not None:
-            record["local_start"] = best["local_start"]
-            record["date"] = best["date"] or tomorrow
-        else:
-            record["date"] = tomorrow
-            record["time_tbd"] = record["local_start"] is None
 
 
 def _fill_missing_rounds(records):
@@ -808,9 +760,7 @@ def _dedupe_fixtures(records):
     selected = {}
     for record in records:
         key = (record["date"], record["key"], record["competition"])
-        current = selected.get(key)
-        if current is None or (current["provisional"] and not record["provisional"]):
-            selected[key] = record
+        selected.setdefault(key, record)
     return list(selected.values())
 
 
@@ -818,15 +768,12 @@ def normalize_fixtures(raw, today):
     records = [
         record for record in (_fixture_record(item) for item in raw) if record
     ]
-    _resolve_provisional_fixtures(records, today)
     _fill_missing_rounds(records)
 
     available = [
         record
         for record in records
-        if not _is_excluded_fixture(record)
-        and record["date"] is not None
-        and (record["local_start"] is not None or record["time_tbd"])
+        if not _is_excluded_fixture(record) and record["date"] is not None
     ]
     available = _dedupe_fixtures(available)
 
@@ -845,9 +792,7 @@ def normalize_fixtures(raw, today):
                     else ""
                 ),
                 "date": record["date"].isoformat(),
-                "date_confirmed": record["date_confirmed"],
-                "time_tbd": record["time_tbd"],
-                "provisional": record["provisional"],
+                "time_tbd": False,
                 "players": record["players"],
             }
         )
@@ -863,52 +808,26 @@ def normalize_fixtures(raw, today):
     return fixtures
 
 
-def fix_final_slot(fixtures):
-    """Ersetzt falsche API-Namen im Finalslot durch Sieger-Platzhalter.
-
-    dartsapi liefert an Finaltagen gelegentlich ein veraltetes Fixture aus einer
-    frueheren Runde, das den Finalslot belegt. Wenn im selben Wettbewerb zwei
-    Fixtures der hoechsten Runde davor liegen, sind das die Halbfinals; der
-    spaetere Eintrag ist das Finale und wird mit Platzhaltern der Sieger gefuellt.
-    """
-    groups = {}
-    for fixture in fixtures:
-        key = (fixture.get("competition_id") or fixture["competition"], fixture["date"])
-        groups.setdefault(key, []).append(fixture)
-
-    for group in groups.values():
-        timed = [fixture for fixture in group if not fixture.get("time_tbd")]
-        if len(timed) < 3:
-            continue
-        ordered = sorted(timed, key=lambda f: f["start"])
-        final = ordered[-1]
-        others = ordered[:-1]
-        final_rank = ROUND_RANK.get(final["round"], 0)
-        max_rank = max((ROUND_RANK.get(f["round"], 0) for f in others), default=0)
-        if max_rank <= 0 or final_rank >= max_rank:
-            continue
-        semis = [f for f in others if ROUND_RANK.get(f["round"], 0) == max_rank]
-        if len(semis) != 2:
-            continue
-        semis.sort(key=lambda f: f["start"])
-        for semi in semis:
-            semi["round"] = "semi_final"
-            semi["round_label"] = ROUND_LABELS["semi_final"]
-        final["round"] = "final"
-        final["round_label"] = ROUND_LABELS["final"]
-        final["competition"] = semis[0]["competition"]
-        final["players"] = [
-            f"Sieger {semis[0]['players'][0]}/{semis[0]['players'][1]}",
-            f"Sieger {semis[1]['players'][0]}/{semis[1]['players'][1]}",
-        ]
-    return fixtures
-
-
 def normalize_title(title):
     text = re.sub(r"\s+", " ", title or "").strip().casefold()
     text = re.sub(r"^pdc\s+", "", text)
     text = text.replace("darts-wm", "world championship")
+    text = re.sub(r",.*$", "", text).strip()
+    text = re.sub(r"\s+\d{2}/\d{2}$", "", text)
     return re.sub(r"\s+\d{4}$", "", text)
+
+
+def _fixture_name_candidates(name):
+    raw = name or ""
+    parts = [raw]
+    if " - " in raw:
+        parts.append(raw.split(" - ", 1)[1])
+    candidates = []
+    for part in parts:
+        normalized = normalize_title(part)
+        if normalized and normalized not in candidates:
+            candidates.append(normalized)
+    return candidates
 
 
 def _range_candidates(item):
@@ -951,10 +870,10 @@ def select_fixtures(fixtures, ranges, today):
 
     matching = []
     for fixture in fixtures:
-        target_items = candidates.get(normalize_title(fixture["competition"]))
-        if not target_items:
-            continue
-        if any(within_range(fixture, item) for item in target_items):
+        target_items = []
+        for name in _fixture_name_candidates(fixture["competition"]):
+            target_items.extend(candidates.get(name, []))
+        if target_items and any(within_range(fixture, item) for item in target_items):
             matching.append(fixture)
 
     today_iso = today.isoformat()
@@ -963,13 +882,7 @@ def select_fixtures(fixtures, ranges, today):
     tomorrow_fixtures = [
         fixture for fixture in matching if fixture["date"] == tomorrow_iso
     ]
-    tomorrow_provisional = [
-        fixture for fixture in tomorrow_fixtures if fixture.get("provisional")
-    ]
-    if today_fixtures:
-        selected = today_fixtures + tomorrow_provisional
-    else:
-        selected = tomorrow_fixtures or today_fixtures
+    selected = today_fixtures or tomorrow_fixtures
     if not selected:
         titles = ", ".join(item["titel"] for item in targets)
         print(f"Warnung: Keine Matchday-Spiele zum Kalender-Turnier: {titles}")
@@ -984,8 +897,11 @@ def enrich_fixtures(fixtures, ranges):
         for name in _range_candidates(item):
             urls.setdefault(name, item["url"])
     for fixture in fixtures:
-        key = normalize_title(fixture["competition"])
-        fixture["url"] = urls.get(key) or URL
+        fixture["url"] = URL
+        for name in _fixture_name_candidates(fixture["competition"]):
+            if name in urls:
+                fixture["url"] = urls[name]
+                break
     return fixtures
 
 
@@ -1090,7 +1006,7 @@ def main():
     parser.add_argument(
         "--fixtures-source",
         type=Path,
-        help="Lokale JSON-Datei mit dartsapi.com-Fixtures statt API-Abruf",
+        help="Lokale JSON-Datei mit Bzzoiro-Fixtures statt API-Abruf",
     )
     parser.add_argument(
         "--no-fixtures",
@@ -1166,13 +1082,17 @@ def main():
                     payload = json.loads(
                         args.fixtures_source.read_text(encoding="utf-8")
                     )
-                    fixtures = normalize_fixtures(payload.get("data") or [], today)
+                    raw_fixtures = (
+                        payload.get("results") if isinstance(payload, dict) else payload
+                    )
+                    if not isinstance(raw_fixtures, list):
+                        raw_fixtures = []
+                    fixtures = normalize_fixtures(raw_fixtures, today)
                 except (OSError, ValueError) as error:
                     print(f"Warnung: Matchday-Spiele aus Datei nicht lesbar: {error}")
             else:
                 fixtures = fetch_fixtures(today)
             fixtures = select_fixtures(fixtures, ranges, today)
-            fixtures = fix_final_slot(fixtures)
             fixtures = enrich_fixtures(fixtures, ranges)
 
     out_dir = args.out_dir
