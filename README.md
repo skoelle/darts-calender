@@ -8,7 +8,8 @@ neu aufgebaut.
 
 - 📅 **Karten- und Tabellenansicht** mit Umschalter
 - 🔴 **Matchday-Status**: Turniertage, Countdown und "Als nächstes"-Liste
-- 🎯 **Matchday-Spiele**: an Spieltagen die konkreten Paarungen des Tages
+- 🎯 **Matchday-Spiele**: an Spieltagen die konkreten Paarungen des Tages,
+  sonst die des nächsten Spieltags innerhalb von 7 Tagen
   (via [Bzzoiro Sports Data](https://sports.bzzoiro.com/docs/darts/))
 - 🏷️ **Filter** nach Sender und Serie (Majors, European Tour, World Series …)
 - 🏆 **Order of Merit** direkt verlinkt — aus der Saison-Karte und im Hero bei
@@ -35,7 +36,7 @@ Tabellenansicht:
 | `index.html` | Webseite mit eingebetteten Termindaten  |
 | `darts.json` | Rohdaten als JSON                       |
 | `darts.ics`  | Kalender zum Abonnieren oder Importieren |
-| `fixtures.json` | Matchday-Spiele des Tages als JSON   |
+| `fixtures.json` | Matchday-Spiele des Tages bzw. nächsten Spieltags als JSON |
 
 ## 🛠️ Nutzung
 
@@ -84,13 +85,15 @@ Die Bzzoiro-Antworten und Sonderfälle sind als synthetische Fixtures unter
 An Spieltagen werden zusätzlich die konkreten Paarungen des Tages aus der
 [Bzzoiro Darts API](https://sports.bzzoiro.com/docs/darts/) geladen und unter dem
 Hero angezeigt. Das Panel erscheint nur, wenn heute ein Turnier aus dem
-darts1-Kalender läuft oder morgen eines startet; andernfalls werden die
-Matchday-Spiele übersprungen und kein API-Abruf ausgeführt. Maßgeblich ist das
-aktive bzw. morgen startende Turnier: Es werden nur API-Spiele angezeigt, die
-sich diesem Turnier zuordnen lassen **und** deren Datum innerhalb des
-Turnierzeitraums liegt. Beendete Partien werden ausgeblendet. Gibt es für heute
-keine laufenden oder geplanten Spiele, zeigt die Seite stattdessen die Partien
-von morgen (Überschrift „Morgen“). Gezeigt werden nur Spiele mit bekannter
+darts1-Kalender läuft oder innerhalb der nächsten 7 Tage eines startet;
+andernfalls werden die Matchday-Spiele übersprungen und kein API-Abruf
+ausgeführt. Maßgeblich ist das aktive bzw. nächste startende Turnier: Es werden
+nur API-Spiele angezeigt, die sich diesem Turnier zuordnen lassen **und** deren
+Datum innerhalb des Turnierzeitraums liegt. Beendete Partien werden
+ausgeblendet. Gibt es für heute keine laufenden oder geplanten Spiele, zeigt
+die Seite stattdessen die Partien des frühesten kommenden Spieltags innerhalb
+von 7 Tagen (Überschrift „Nächster Spieltag“ mit Datum); das kann auch das
+nächste Kalender-Turnier sein. Gezeigt werden nur Spiele mit bekannter
 Anstosszeit (Europe/Berlin); jede Zeile verlinkt die passende Turnierseite bei
 darts1.de inklusive Ergebnisse. Die Karten nennen die Runde (z. B. Halbfinale,
 Finale). Wettbewerbe mit „Women“ im Namen werden im Matchday-Panel nicht

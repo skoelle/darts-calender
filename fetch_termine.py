@@ -68,6 +68,7 @@ BZZOIRO_ROUND_MAP = {
 }
 FIXTURE_ACTIVE_STATUSES = {"live", "scheduled", "upcoming"}
 FIXTURE_EXCLUDE_PATTERNS = ("women",)
+FIXTURE_LOOKAHEAD_DAYS = 7
 
 
 def is_world_series(item):
@@ -649,7 +650,7 @@ def fetch_fixtures(today):
     query = urllib.parse.urlencode(
         {
             "date_from": (today - timedelta(days=1)).isoformat(),
-            "date_to": (today + timedelta(days=1)).isoformat(),
+            "date_to": (today + timedelta(days=FIXTURE_LOOKAHEAD_DAYS)).isoformat(),
             "limit": 200,
         }
     )
@@ -850,8 +851,14 @@ def _select_target_ranges(ranges, today):
     ]
     if active:
         return active
-    tomorrow_iso = (today + timedelta(days=1)).isoformat()
-    return [item for item in ranges if item["start"] == tomorrow_iso]
+    horizon_iso = (today + timedelta(days=FIXTURE_LOOKAHEAD_DAYS)).isoformat()
+    upcoming = [
+        item for item in ranges if today_iso < item["start"] <= horizon_iso
+    ]
+    if not upcoming:
+        return []
+    next_start = min(item["start"] for item in upcoming)
+    return [item for item in upcoming if item["start"] == next_start]
 
 
 def select_fixtures(fixtures, ranges, today):
@@ -877,12 +884,15 @@ def select_fixtures(fixtures, ranges, today):
             matching.append(fixture)
 
     today_iso = today.isoformat()
-    tomorrow_iso = (today + timedelta(days=1)).isoformat()
     today_fixtures = [fixture for fixture in matching if fixture["date"] == today_iso]
-    tomorrow_fixtures = [
-        fixture for fixture in matching if fixture["date"] == tomorrow_iso
-    ]
-    selected = today_fixtures or tomorrow_fixtures
+    if today_fixtures:
+        selected = today_fixtures
+    else:
+        upcoming = [fixture for fixture in matching if fixture["date"] > today_iso]
+        next_date = min((fixture["date"] for fixture in upcoming), default=None)
+        selected = [
+            fixture for fixture in upcoming if fixture["date"] == next_date
+        ]
     if not selected:
         titles = ", ".join(item["titel"] for item in targets)
         print(f"Warnung: Keine Matchday-Spiele zum Kalender-Turnier: {titles}")
@@ -1073,7 +1083,8 @@ def main():
     if not args.no_fixtures:
         if not _select_target_ranges(ranges, today):
             print(
-                "Warnung: Kein aktives oder morgen startendes Kalender-Turnier, "
+                "Warnung: Kein aktives oder innerhalb von "
+                f"{FIXTURE_LOOKAHEAD_DAYS} Tagen startendes Kalender-Turnier, "
                 "Matchday-Spiele werden uebersprungen"
             )
         else:

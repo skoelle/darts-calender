@@ -235,7 +235,7 @@ def test_fetch_fixtures_uses_bzzoiro_token(monkeypatch):
         "https://sports.bzzoiro.com/darts/api/v2/matches/?"
     )
     assert "date_from=2026-12-16" in captured["url"]
-    assert "date_to=2026-12-18" in captured["url"]
+    assert "date_to=2026-12-24" in captured["url"]
     assert captured["headers"]["authorization"] == "Token test-token"
 
 
@@ -298,3 +298,56 @@ def test_select_keeps_today_preference_for_tomorrow_games():
 
     assert len(selected) == 1
     assert selected[0]["date"] == "2026-11-20"
+
+
+def test_next_matchday_after_gap_is_selected():
+    today = date(2026, 12, 25)
+    fixtures = ft.normalize_fixtures(
+        data("scenarios", "next_matchday_gap.json"), today
+    )
+    selected = ft.select_fixtures(fixtures, ranges("wm_2026"), today)
+
+    assert len(selected) == 2
+    assert all(fixture["date"] == "2026-12-27" for fixture in selected)
+    assert {fixture["start"] for fixture in selected} == {"13:45", "20:15"}
+
+
+def test_next_tournament_within_lookahead_is_selected():
+    today = date(2026, 12, 25)
+    upcoming_ranges = [
+        {
+            "start": "2026-12-28",
+            "end": "2026-12-30",
+            "titel": "PDC World Championship 2027",
+            "details": "London",
+            "url": "https://www.darts1.de/dart-wm/dart-wm-teilnehmer.php",
+            "kategorie": "pdc",
+        }
+    ]
+    fixtures = ft.normalize_fixtures(
+        data("scenarios", "next_matchday_gap.json"), today
+    )
+    selected = ft.select_fixtures(fixtures, upcoming_ranges, today)
+
+    assert len(selected) == 1
+    assert selected[0]["date"] == "2026-12-28"
+
+
+def test_no_upcoming_matchday_within_lookahead_returns_empty():
+    today = date(2026, 12, 25)
+    fixtures = ft.normalize_fixtures(
+        data("scenarios", "tomorrow_fallback.json"), today
+    )
+
+    assert ft.select_fixtures(fixtures, ranges("wm_2026"), today) == []
+    future_only = [
+        {
+            "start": "2027-01-02",
+            "end": "2027-01-05",
+            "titel": "PDC Q-School",
+            "details": "Milton Keynes",
+            "url": "",
+            "kategorie": "pdc",
+        }
+    ]
+    assert ft._select_target_ranges(future_only, today) == []

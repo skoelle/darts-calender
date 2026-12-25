@@ -1,0 +1,57 @@
+{
+  "count": 4,
+  "results": [
+    {
+      "id": 8001,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 3, "name": "Mensur Suljović"},
+      "player2": {"id": 4, "name": "Stef Kosters"},
+      "match_date": "2026-12-25T12:45:00+00:00",
+      "status": "finished",
+      "round_name": "Round of 64"
+    },
+    {
+      "id": 8002,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 7, "name": "Luke Littler"},
+      "player2": {"id": 8, "name": "Adam Sevada"},
+      "match_date": "2026-12-27T12:45:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 64"
+    },
+    {
+      "id": 8003,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 9, "name": "Gerwyn Price"},
+      "player2": {"id": 10, "name": "Ricky Evans"},
+      "match_date": "2026-12-27T19:15:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 64"
+    },
+    {
+      "id": 8004,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 11, "name": "Luke Humphries"},
+      "player2": {"id": 12, "name": "Michael van Gerwen"},
+      "match_date": "2026-12-28T12:45:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 64"
+    }
+  ]
+}
