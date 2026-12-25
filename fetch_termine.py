@@ -778,9 +778,26 @@ def normalize_fixtures(raw, today):
     ]
     available = _dedupe_fixtures(available)
 
+    times_by_group = {}
+    for record in available:
+        group = (
+            record["competition_id"] or record["competition"],
+            record["date"],
+        )
+        times_by_group.setdefault(group, []).append(record["local_start"])
+    provisional_groups = {
+        group
+        for group, times in times_by_group.items()
+        if len(times) != len(set(times))
+    }
+
     fixtures = []
     for record in available:
         round_code = record["round"]
+        group = (
+            record["competition_id"] or record["competition"],
+            record["date"],
+        )
         fixtures.append(
             {
                 "competition": record["competition"],
@@ -793,7 +810,7 @@ def normalize_fixtures(raw, today):
                     else ""
                 ),
                 "date": record["date"].isoformat(),
-                "time_tbd": False,
+                "time_tbd": group in provisional_groups,
                 "players": record["players"],
             }
         )
@@ -1140,8 +1157,11 @@ def main():
     print(f"Zeitraeume: {len(ranges)}")
     print(f"Matchday-Spiele: {len(fixtures)}")
     for fixture in fixtures:
+        start = fixture["start"] or "offen"
+        if fixture["time_tbd"] and fixture["start"]:
+            start = f"ca. {start}"
         print(
-            f"  {fixture['start'] or 'offen'}  {fixture['round_label']}  "
+            f"  {start}  {fixture['round_label']}  "
             f"{fixture['players'][0]} vs. {fixture['players'][1]}"
         )
     if removed:

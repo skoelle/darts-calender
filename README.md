@@ -93,10 +93,13 @@ Datum innerhalb des Turnierzeitraums liegt. Beendete Partien werden
 ausgeblendet. Gibt es für heute keine laufenden oder geplanten Spiele, zeigt
 die Seite stattdessen die Partien des frühesten kommenden Spieltags innerhalb
 von 7 Tagen (Überschrift „Nächster Spieltag“ mit Datum); das kann auch das
-nächste Kalender-Turnier sein. Gezeigt werden nur Spiele mit bekannter
-Anstosszeit (Europe/Berlin); jede Zeile verlinkt die passende Turnierseite bei
-darts1.de inklusive Ergebnisse. Die Karten nennen die Runde (z. B. Halbfinale,
-Finale). Wettbewerbe mit „Women“ im Namen werden im Matchday-Panel nicht
+nächste Kalender-Turnier sein. Die Anstosszeiten werden nach Europe/Berlin
+umgerechnet; jede Zeile verlinkt die passende Turnierseite bei darts1.de
+inklusive Ergebnisse. Die Karten nennen die Runde (z. B. Halbfinale, Finale).
+Kommt innerhalb desselben Wettbewerbs und Tages eine Uhrzeit mehrfach vor,
+gelten alle Partien dieses Tages als zeitlich noch nicht bestätigt: Die
+API-Zeit bleibt als „ca. HH:MM“ sichtbar, dazu erscheint der Hinweis
+„Uhrzeiten noch nicht bestätigt“. Wettbewerbe mit „Women“ im Namen werden im Matchday-Panel nicht
 angezeigt. Lässt sich ein API-Wettbewerb keinem Kalender-Turnier zuordnen,
 bleibt das Panel leer und der Build loggt eine Warnung, statt ein falsches
 Turnier anzuzeigen. Dafür wird der API-Key in der Umgebungsvariable

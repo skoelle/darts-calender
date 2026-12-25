@@ -1,0 +1,83 @@
+{
+  "count": 6,
+  "results": [
+    {
+      "id": 9101,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 1, "name": "Cor Dekker"},
+      "player2": {"id": 2, "name": "Kevin Doets"},
+      "match_date": "2026-12-27T12:30:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 32"
+    },
+    {
+      "id": 9102,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 3, "name": "Luke Littler"},
+      "player2": {"id": 4, "name": "Scott Williams"},
+      "match_date": "2026-12-27T12:30:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 32"
+    },
+    {
+      "id": 9103,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 5, "name": "Beau Greaves"},
+      "player2": {"id": 6, "name": "Jack Drayton"},
+      "match_date": "2026-12-27T12:30:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 32"
+    },
+    {
+      "id": 9104,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 7, "name": "Callan Rydz"},
+      "player2": {"id": 8, "name": "Rob Cross"},
+      "match_date": "2026-12-27T15:45:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 32"
+    },
+    {
+      "id": 9105,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 9, "name": "Luke Humphries"},
+      "player2": {"id": 10, "name": "Ritchie Edhouse"},
+      "match_date": "2026-12-28T12:45:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 32"
+    },
+    {
+      "id": 9106,
+      "tournament": {
+        "id": 213,
+        "name": "PDC World Championship 26/27",
+        "category": "pdc_major"
+      },
+      "player1": {"id": 11, "name": "Justin Hood"},
+      "player2": {"id": 12, "name": "Gary Anderson"},
+      "match_date": "2026-12-28T14:15:00+00:00",
+      "status": "scheduled",
+      "round_name": "Round of 32"
+    }
+  ]
+}

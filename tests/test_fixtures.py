@@ -351,3 +351,46 @@ def test_no_upcoming_matchday_within_lookahead_returns_empty():
         }
     ]
     assert ft._select_target_ranges(future_only, today) == []
+
+
+def test_repeated_times_mark_whole_day_provisional():
+    today = date(2026, 12, 27)
+    fixtures = ft.normalize_fixtures(
+        data("scenarios", "provisional_times.json"), today
+    )
+    provisional = [f for f in fixtures if f["date"] == "2026-12-27"]
+    fixed = [f for f in fixtures if f["date"] == "2026-12-28"]
+
+    assert len(provisional) == 4
+    assert all(fixture["time_tbd"] for fixture in provisional)
+    assert {fixture["start"] for fixture in provisional} == {"13:30", "16:45"}
+    assert len(fixed) == 2
+    assert all(not fixture["time_tbd"] for fixture in fixed)
+    assert {fixture["start"] for fixture in fixed} == {"13:45", "15:15"}
+
+
+def test_same_time_in_different_competitions_is_not_provisional():
+    today = date(2026, 12, 27)
+    raw = [
+        {
+            "tournament": {"id": 1, "name": "Tournament A"},
+            "player1": {"name": "Player One"},
+            "player2": {"name": "Player Two"},
+            "match_date": "2026-12-27T12:30:00+00:00",
+            "status": "scheduled",
+            "round_name": "Round of 32",
+        },
+        {
+            "tournament": {"id": 2, "name": "Tournament B"},
+            "player1": {"name": "Player Three"},
+            "player2": {"name": "Player Four"},
+            "match_date": "2026-12-27T12:30:00+00:00",
+            "status": "scheduled",
+            "round_name": "Round of 32",
+        },
+    ]
+
+    fixtures = ft.normalize_fixtures(raw, today)
+
+    assert len(fixtures) == 2
+    assert all(not fixture["time_tbd"] for fixture in fixtures)

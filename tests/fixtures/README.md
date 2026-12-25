@@ -15,6 +15,7 @@ und enthalten keine API-Keys.
 |---|---|
 | `scenarios/tomorrow_fallback.json` | Heute nur beendete Partie → morgen geplante Partie wird angezeigt |
 | `scenarios/next_matchday_gap.json` | Heute keine Partie → frühester kommender Spieltag (2 Tage später) wird angezeigt |
+| `scenarios/provisional_times.json` | Doppelte Uhrzeit markiert ganzen Tag als vorläufig, eindeutige Zeiten bleiben fest |
 | `scenarios/women.json` | Women-Wettbewerbe werden ausgeblendet |
 | `scenarios/timezone.json` | UTC → Europe/Berlin über Tagesgrenze |
 | `scenarios/invalid_players.json` | Partien ohne zwei benannte Spieler werden verworfen |
