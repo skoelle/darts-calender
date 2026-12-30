@@ -133,8 +133,10 @@ verlässlich früh aktuell ist, wird der Workflow zusätzlich per
 Scheduler-Stau.
 
 Auf dem Dev-Host richtet `scripts/install-timers.sh` dafür einen
-systemd-User-Timer ein, der `scripts/trigger-deploy.sh` täglich um 03:00
-(Europe/Berlin) ausführt:
+systemd-User-Timer ein, der `scripts/trigger-deploy.sh` täglich um 03:00 und
+09:00 (Europe/Berlin) ausführt. Der Morgenlauf hält den Kalender früh aktuell;
+der Lauf um 09:00 aktualisiert die Matchday-Partien, sobald die API ihre
+Uhrzeiten präzisiert hat:
 
 ```bash
 ./scripts/install-timers.sh

@@ -37,10 +37,11 @@ EOF
 
 cat > "$UNIT_DIR/darts-dispatch.timer" <<'EOF'
 [Unit]
-Description=Daily trigger for darts calendar deploy
+Description=Twice-daily trigger for darts calendar deploy
 
 [Timer]
 OnCalendar=*-*-* 03:00:00
+OnCalendar=*-*-* 09:00:00
 Persistent=true
 
 [Install]
